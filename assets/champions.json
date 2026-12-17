@@ -6,7 +6,10 @@
       "Fighter",
       "Tank"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Garen.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Garen.png",
+    "positions": [
+      "top"
+    ]
   },
   {
     "id": "Galio",
@@ -15,7 +18,11 @@
       "Tank",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Galio.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Galio.png",
+    "positions": [
+      "mid",
+      "support"
+    ]
   },
   {
     "id": "Gangplank",
@@ -23,7 +30,10 @@
     "tags": [
       "Fighter"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Gangplank.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Gangplank.png",
+    "positions": [
+      "top"
+    ]
   },
   {
     "id": "Gragas",
@@ -32,7 +42,10 @@
       "Fighter",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Gragas.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Gragas.png",
+    "positions": [
+      "top"
+    ]
   },
   {
     "id": "Graves",
@@ -40,7 +53,10 @@
     "tags": [
       "Marksman"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Graves.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Graves.png",
+    "positions": [
+      "jungle"
+    ]
   },
   {
     "id": "Gwen",
@@ -48,7 +64,11 @@
     "tags": [
       "Fighter"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Gwen.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Gwen.png",
+    "positions": [
+      "top",
+      "jungle"
+    ]
   },
   {
     "id": "Gnar",
@@ -57,7 +77,10 @@
       "Fighter",
       "Tank"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Gnar.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Gnar.png",
+    "positions": [
+      "top"
+    ]
   },
   {
     "id": "Nami",
@@ -66,7 +89,10 @@
       "Support",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Nami.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Nami.png",
+    "positions": [
+      "support"
+    ]
   },
   {
     "id": "Nasus",
@@ -75,7 +101,11 @@
       "Fighter",
       "Tank"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Nasus.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Nasus.png",
+    "positions": [
+      "top",
+      "mid"
+    ]
   },
   {
     "id": "Naafiri",
@@ -84,7 +114,11 @@
       "Assassin",
       "Fighter"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Naafiri.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Naafiri.png",
+    "positions": [
+      "jungle",
+      "mid"
+    ]
   },
   {
     "id": "Nautilus",
@@ -93,7 +127,10 @@
       "Tank",
       "Support"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Nautilus.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Nautilus.png",
+    "positions": [
+      "support"
+    ]
   },
   {
     "id": "Nocturne",
@@ -102,7 +139,10 @@
       "Fighter",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Nocturne.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Nocturne.png",
+    "positions": [
+      "jungle"
+    ]
   },
   {
     "id": "Nunu",
@@ -111,7 +151,10 @@
       "Tank",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Nunu.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Nunu.png",
+    "positions": [
+      "jungle"
+    ]
   },
   {
     "id": "Nidalee",
@@ -120,7 +163,10 @@
       "Assassin",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Nidalee.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Nidalee.png",
+    "positions": [
+      "jungle"
+    ]
   },
   {
     "id": "Neeko",
@@ -129,7 +175,10 @@
       "Mage",
       "Support"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Neeko.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Neeko.png",
+    "positions": [
+      "support"
+    ]
   },
   {
     "id": "Nilah",
@@ -138,7 +187,10 @@
       "Fighter",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Nilah.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Nilah.png",
+    "positions": [
+      "adc"
+    ]
   },
   {
     "id": "Darius",
@@ -147,7 +199,11 @@
       "Fighter",
       "Tank"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Darius.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Darius.png",
+    "positions": [
+      "top",
+      "jungle"
+    ]
   },
   {
     "id": "Diana",
@@ -156,7 +212,11 @@
       "Fighter",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Diana.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Diana.png",
+    "positions": [
+      "jungle",
+      "mid"
+    ]
   },
   {
     "id": "Draven",
@@ -164,7 +224,10 @@
     "tags": [
       "Marksman"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Draven.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Draven.png",
+    "positions": [
+      "adc"
+    ]
   },
   {
     "id": "Ryze",
@@ -172,7 +235,11 @@
     "tags": [
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ryze.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ryze.png",
+    "positions": [
+      "top",
+      "mid"
+    ]
   },
   {
     "id": "Rakan",
@@ -180,7 +247,10 @@
     "tags": [
       "Support"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Rakan.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Rakan.png",
+    "positions": [
+      "support"
+    ]
   },
   {
     "id": "Rammus",
@@ -188,7 +258,10 @@
     "tags": [
       "Tank"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Rammus.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Rammus.png",
+    "positions": [
+      "jungle"
+    ]
   },
   {
     "id": "Lux",
@@ -197,7 +270,11 @@
       "Mage",
       "Support"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Lux.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Lux.png",
+    "positions": [
+      "mid",
+      "support"
+    ]
   },
   {
     "id": "Rumble",
@@ -206,7 +283,10 @@
       "Fighter",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Rumble.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Rumble.png",
+    "positions": [
+      "top"
+    ]
   },
   {
     "id": "Renata",
@@ -215,7 +295,10 @@
       "Support",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Renata.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Renata.png",
+    "positions": [
+      "support"
+    ]
   },
   {
     "id": "Renekton",
@@ -224,7 +307,10 @@
       "Fighter",
       "Tank"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Renekton.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Renekton.png",
+    "positions": [
+      "top"
+    ]
   },
   {
     "id": "Leona",
@@ -233,7 +319,10 @@
       "Tank",
       "Support"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Leona.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Leona.png",
+    "positions": [
+      "support"
+    ]
   },
   {
     "id": "RekSai",
@@ -242,7 +331,10 @@
       "Fighter",
       "Tank"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/RekSai.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/RekSai.png",
+    "positions": [
+      "jungle"
+    ]
   },
   {
     "id": "Rell",
@@ -251,7 +343,10 @@
       "Tank",
       "Support"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Rell.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Rell.png",
+    "positions": [
+      "support"
+    ]
   },
   {
     "id": "Rengar",
@@ -260,7 +355,10 @@
       "Assassin",
       "Fighter"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Rengar.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Rengar.png",
+    "positions": [
+      "jungle"
+    ]
   },
   {
     "id": "Locke",
@@ -269,7 +367,10 @@
       "Assassin",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Locke.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Locke.png",
+    "positions": [
+      "mid"
+    ]
   },
   {
     "id": "Lucian",
@@ -278,7 +379,10 @@
       "Marksman",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Lucian.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Lucian.png",
+    "positions": [
+      "adc"
+    ]
   },
   {
     "id": "Lulu",
@@ -287,7 +391,10 @@
       "Support",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Lulu.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Lulu.png",
+    "positions": [
+      "support"
+    ]
   },
   {
     "id": "Leblanc",
@@ -296,7 +403,11 @@
       "Assassin",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Leblanc.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Leblanc.png",
+    "positions": [
+      "mid",
+      "support"
+    ]
   },
   {
     "id": "LeeSin",
@@ -305,7 +416,10 @@
       "Fighter",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/LeeSin.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/LeeSin.png",
+    "positions": [
+      "jungle"
+    ]
   },
   {
     "id": "Riven",
@@ -314,7 +428,10 @@
       "Fighter",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Riven.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Riven.png",
+    "positions": [
+      "top"
+    ]
   },
   {
     "id": "Lissandra",
@@ -322,7 +439,10 @@
     "tags": [
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Lissandra.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Lissandra.png",
+    "positions": [
+      "mid"
+    ]
   },
   {
     "id": "Lillia",
@@ -331,7 +451,10 @@
       "Fighter",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Lillia.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Lillia.png",
+    "positions": [
+      "jungle"
+    ]
   },
   {
     "id": "MasterYi",
@@ -340,7 +463,10 @@
       "Fighter",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/MasterYi.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/MasterYi.png",
+    "positions": [
+      "jungle"
+    ]
   },
   {
     "id": "Maokai",
@@ -349,7 +475,10 @@
       "Tank",
       "Support"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Maokai.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Maokai.png",
+    "positions": [
+      "support"
+    ]
   },
   {
     "id": "Malzahar",
@@ -357,7 +486,11 @@
     "tags": [
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Malzahar.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Malzahar.png",
+    "positions": [
+      "top",
+      "mid"
+    ]
   },
   {
     "id": "Malphite",
@@ -366,7 +499,13 @@
       "Tank",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Malphite.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Malphite.png",
+    "positions": [
+      "top",
+      "jungle",
+      "mid",
+      "support"
+    ]
   },
   {
     "id": "Mel",
@@ -375,7 +514,12 @@
       "Mage",
       "Support"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Mel.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Mel.png",
+    "positions": [
+      "mid",
+      "adc",
+      "support"
+    ]
   },
   {
     "id": "Mordekaiser",
@@ -384,7 +528,10 @@
       "Fighter",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Mordekaiser.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Mordekaiser.png",
+    "positions": [
+      "top"
+    ]
   },
   {
     "id": "Morgana",
@@ -393,7 +540,10 @@
       "Support",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Morgana.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Morgana.png",
+    "positions": [
+      "support"
+    ]
   },
   {
     "id": "DrMundo",
@@ -402,7 +552,11 @@
       "Tank",
       "Fighter"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/DrMundo.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/DrMundo.png",
+    "positions": [
+      "top",
+      "jungle"
+    ]
   },
   {
     "id": "MissFortune",
@@ -411,7 +565,10 @@
       "Marksman",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/MissFortune.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/MissFortune.png",
+    "positions": [
+      "adc"
+    ]
   },
   {
     "id": "Milio",
@@ -420,7 +577,10 @@
       "Support",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Milio.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Milio.png",
+    "positions": [
+      "support"
+    ]
   },
   {
     "id": "Bard",
@@ -429,7 +589,10 @@
       "Support",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Bard.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Bard.png",
+    "positions": [
+      "support"
+    ]
   },
   {
     "id": "Varus",
@@ -438,7 +601,10 @@
       "Marksman",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Varus.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Varus.png",
+    "positions": [
+      "adc"
+    ]
   },
   {
     "id": "Vi",
@@ -447,7 +613,10 @@
       "Fighter",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Vi.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Vi.png",
+    "positions": [
+      "jungle"
+    ]
   },
   {
     "id": "Veigar",
@@ -455,7 +624,12 @@
     "tags": [
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Veigar.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Veigar.png",
+    "positions": [
+      "mid",
+      "adc",
+      "support"
+    ]
   },
   {
     "id": "Vayne",
@@ -464,7 +638,11 @@
       "Marksman",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Vayne.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Vayne.png",
+    "positions": [
+      "top",
+      "adc"
+    ]
   },
   {
     "id": "Vex",
@@ -472,7 +650,10 @@
     "tags": [
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Vex.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Vex.png",
+    "positions": [
+      "mid"
+    ]
   },
   {
     "id": "Belveth",
@@ -480,7 +661,10 @@
     "tags": [
       "Fighter"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Belveth.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Belveth.png",
+    "positions": [
+      "jungle"
+    ]
   },
   {
     "id": "Velkoz",
@@ -489,7 +673,12 @@
       "Mage",
       "Support"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Velkoz.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Velkoz.png",
+    "positions": [
+      "mid",
+      "adc",
+      "support"
+    ]
   },
   {
     "id": "Volibear",
@@ -498,7 +687,11 @@
       "Fighter",
       "Tank"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Volibear.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Volibear.png",
+    "positions": [
+      "top",
+      "jungle"
+    ]
   },
   {
     "id": "Braum",
@@ -507,7 +700,10 @@
       "Tank",
       "Support"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Braum.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Braum.png",
+    "positions": [
+      "support"
+    ]
   },
   {
     "id": "Briar",
@@ -516,7 +712,10 @@
       "Fighter",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Briar.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Briar.png",
+    "positions": [
+      "jungle"
+    ]
   },
   {
     "id": "Brand",
@@ -525,7 +724,11 @@
       "Mage",
       "Support"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Brand.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Brand.png",
+    "positions": [
+      "mid",
+      "support"
+    ]
   },
   {
     "id": "Vladimir",
@@ -534,7 +737,11 @@
       "Mage",
       "Fighter"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Vladimir.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Vladimir.png",
+    "positions": [
+      "top",
+      "mid"
+    ]
   },
   {
     "id": "Blitzcrank",
@@ -543,7 +750,10 @@
       "Tank",
       "Support"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Blitzcrank.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Blitzcrank.png",
+    "positions": [
+      "support"
+    ]
   },
   {
     "id": "Viego",
@@ -552,7 +762,10 @@
       "Fighter",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Viego.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Viego.png",
+    "positions": [
+      "jungle"
+    ]
   },
   {
     "id": "Viktor",
@@ -560,7 +773,11 @@
     "tags": [
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Viktor.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Viktor.png",
+    "positions": [
+      "mid",
+      "adc"
+    ]
   },
   {
     "id": "Poppy",
@@ -569,7 +786,11 @@
       "Tank",
       "Fighter"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Poppy.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Poppy.png",
+    "positions": [
+      "top",
+      "support"
+    ]
   },
   {
     "id": "Samira",
@@ -578,7 +799,10 @@
       "Marksman",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Samira.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Samira.png",
+    "positions": [
+      "adc"
+    ]
   },
   {
     "id": "Sion",
@@ -587,7 +811,12 @@
       "Tank",
       "Fighter"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Sion.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Sion.png",
+    "positions": [
+      "top",
+      "jungle",
+      "mid"
+    ]
   },
   {
     "id": "Sylas",
@@ -596,7 +825,12 @@
       "Mage",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Sylas.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Sylas.png",
+    "positions": [
+      "jungle",
+      "mid",
+      "support"
+    ]
   },
   {
     "id": "Shaco",
@@ -604,7 +838,11 @@
     "tags": [
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Shaco.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Shaco.png",
+    "positions": [
+      "jungle",
+      "support"
+    ]
   },
   {
     "id": "Senna",
@@ -613,7 +851,10 @@
       "Support",
       "Marksman"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Senna.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Senna.png",
+    "positions": [
+      "support"
+    ]
   },
   {
     "id": "Seraphine",
@@ -622,7 +863,10 @@
       "Support",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Seraphine.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Seraphine.png",
+    "positions": [
+      "support"
+    ]
   },
   {
     "id": "Sejuani",
@@ -630,7 +874,10 @@
     "tags": [
       "Tank"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Sejuani.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Sejuani.png",
+    "positions": [
+      "jungle"
+    ]
   },
   {
     "id": "Sett",
@@ -639,7 +886,10 @@
       "Fighter",
       "Tank"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Sett.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Sett.png",
+    "positions": [
+      "top"
+    ]
   },
   {
     "id": "Sona",
@@ -648,7 +898,10 @@
       "Support",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Sona.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Sona.png",
+    "positions": [
+      "support"
+    ]
   },
   {
     "id": "Soraka",
@@ -657,7 +910,10 @@
       "Support",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Soraka.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Soraka.png",
+    "positions": [
+      "support"
+    ]
   },
   {
     "id": "Shen",
@@ -665,7 +921,11 @@
     "tags": [
       "Tank"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Shen.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Shen.png",
+    "positions": [
+      "top",
+      "support"
+    ]
   },
   {
     "id": "Shyvana",
@@ -674,7 +934,10 @@
       "Fighter",
       "Tank"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Shyvana.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Shyvana.png",
+    "positions": [
+      "jungle"
+    ]
   },
   {
     "id": "Smolder",
@@ -683,7 +946,11 @@
       "Marksman",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Smolder.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Smolder.png",
+    "positions": [
+      "mid",
+      "adc"
+    ]
   },
   {
     "id": "Swain",
@@ -692,7 +959,13 @@
       "Mage",
       "Support"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Swain.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Swain.png",
+    "positions": [
+      "top",
+      "mid",
+      "adc",
+      "support"
+    ]
   },
   {
     "id": "Skarner",
@@ -701,7 +974,11 @@
       "Tank",
       "Fighter"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Skarner.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Skarner.png",
+    "positions": [
+      "top",
+      "jungle"
+    ]
   },
   {
     "id": "Sivir",
@@ -709,7 +986,10 @@
     "tags": [
       "Marksman"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Sivir.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Sivir.png",
+    "positions": [
+      "adc"
+    ]
   },
   {
     "id": "XinZhao",
@@ -718,7 +998,10 @@
       "Fighter",
       "Tank"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/XinZhao.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/XinZhao.png",
+    "positions": [
+      "jungle"
+    ]
   },
   {
     "id": "Syndra",
@@ -726,7 +1009,10 @@
     "tags": [
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Syndra.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Syndra.png",
+    "positions": [
+      "mid"
+    ]
   },
   {
     "id": "Singed",
@@ -735,7 +1021,10 @@
       "Tank",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Singed.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Singed.png",
+    "positions": [
+      "top"
+    ]
   },
   {
     "id": "Thresh",
@@ -744,7 +1033,10 @@
       "Support",
       "Tank"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Thresh.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Thresh.png",
+    "positions": [
+      "support"
+    ]
   },
   {
     "id": "Ahri",
@@ -753,7 +1045,10 @@
       "Mage",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ahri.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ahri.png",
+    "positions": [
+      "mid"
+    ]
   },
   {
     "id": "Amumu",
@@ -762,7 +1057,11 @@
       "Tank",
       "Support"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Amumu.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Amumu.png",
+    "positions": [
+      "jungle",
+      "support"
+    ]
   },
   {
     "id": "AurelionSol",
@@ -770,7 +1069,10 @@
     "tags": [
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/AurelionSol.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/AurelionSol.png",
+    "positions": [
+      "mid"
+    ]
   },
   {
     "id": "Ivern",
@@ -779,7 +1081,10 @@
       "Support",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ivern.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ivern.png",
+    "positions": [
+      "jungle"
+    ]
   },
   {
     "id": "Azir",
@@ -788,7 +1093,10 @@
       "Mage",
       "Marksman"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Azir.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Azir.png",
+    "positions": [
+      "mid"
+    ]
   },
   {
     "id": "Akali",
@@ -796,7 +1104,11 @@
     "tags": [
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Akali.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Akali.png",
+    "positions": [
+      "top",
+      "mid"
+    ]
   },
   {
     "id": "Akshan",
@@ -805,7 +1117,10 @@
       "Marksman",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Akshan.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Akshan.png",
+    "positions": [
+      "mid"
+    ]
   },
   {
     "id": "Aatrox",
@@ -813,7 +1128,11 @@
     "tags": [
       "Fighter"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Aatrox.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Aatrox.png",
+    "positions": [
+      "top",
+      "jungle"
+    ]
   },
   {
     "id": "Aphelios",
@@ -821,7 +1140,10 @@
     "tags": [
       "Marksman"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Aphelios.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Aphelios.png",
+    "positions": [
+      "adc"
+    ]
   },
   {
     "id": "Alistar",
@@ -830,7 +1152,10 @@
       "Tank",
       "Support"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Alistar.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Alistar.png",
+    "positions": [
+      "support"
+    ]
   },
   {
     "id": "Ambessa",
@@ -839,7 +1164,10 @@
       "Fighter",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ambessa.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ambessa.png",
+    "positions": [
+      "top"
+    ]
   },
   {
     "id": "Annie",
@@ -848,7 +1176,10 @@
       "Mage",
       "Support"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Annie.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Annie.png",
+    "positions": [
+      "mid"
+    ]
   },
   {
     "id": "Anivia",
@@ -856,7 +1187,10 @@
     "tags": [
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Anivia.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Anivia.png",
+    "positions": [
+      "mid"
+    ]
   },
   {
     "id": "Ashe",
@@ -865,7 +1199,11 @@
       "Marksman",
       "Support"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ashe.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ashe.png",
+    "positions": [
+      "adc",
+      "support"
+    ]
   },
   {
     "id": "Yasuo",
@@ -874,7 +1212,12 @@
       "Fighter",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yasuo.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yasuo.png",
+    "positions": [
+      "top",
+      "mid",
+      "adc"
+    ]
   },
   {
     "id": "Ekko",
@@ -883,7 +1226,11 @@
       "Assassin",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ekko.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ekko.png",
+    "positions": [
+      "jungle",
+      "mid"
+    ]
   },
   {
     "id": "Elise",
@@ -892,7 +1239,10 @@
       "Assassin",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Elise.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Elise.png",
+    "positions": [
+      "jungle"
+    ]
   },
   {
     "id": "MonkeyKing",
@@ -901,7 +1251,11 @@
       "Fighter",
       "Tank"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/MonkeyKing.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/MonkeyKing.png",
+    "positions": [
+      "top",
+      "jungle"
+    ]
   },
   {
     "id": "Aurora",
@@ -910,7 +1264,11 @@
       "Mage",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Aurora.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Aurora.png",
+    "positions": [
+      "top",
+      "mid"
+    ]
   },
   {
     "id": "Ornn",
@@ -918,7 +1276,10 @@
     "tags": [
       "Tank"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ornn.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ornn.png",
+    "positions": [
+      "top"
+    ]
   },
   {
     "id": "Orianna",
@@ -927,7 +1288,10 @@
       "Mage",
       "Support"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Orianna.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Orianna.png",
+    "positions": [
+      "mid"
+    ]
   },
   {
     "id": "Olaf",
@@ -936,7 +1300,10 @@
       "Fighter",
       "Tank"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Olaf.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Olaf.png",
+    "positions": [
+      "top"
+    ]
   },
   {
     "id": "Yone",
@@ -945,7 +1312,11 @@
       "Fighter",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yone.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yone.png",
+    "positions": [
+      "top",
+      "mid"
+    ]
   },
   {
     "id": "Yorick",
@@ -954,7 +1325,10 @@
       "Fighter",
       "Tank"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yorick.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yorick.png",
+    "positions": [
+      "top"
+    ]
   },
   {
     "id": "Udyr",
@@ -963,7 +1337,10 @@
       "Fighter",
       "Tank"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Udyr.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Udyr.png",
+    "positions": [
+      "jungle"
+    ]
   },
   {
     "id": "Urgot",
@@ -972,7 +1349,10 @@
       "Fighter",
       "Tank"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Urgot.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Urgot.png",
+    "positions": [
+      "top"
+    ]
   },
   {
     "id": "Warwick",
@@ -981,7 +1361,11 @@
       "Fighter",
       "Tank"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Warwick.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Warwick.png",
+    "positions": [
+      "top",
+      "jungle"
+    ]
   },
   {
     "id": "Yunara",
@@ -989,7 +1373,10 @@
     "tags": [
       "Marksman"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yunara.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yunara.png",
+    "positions": [
+      "adc"
+    ]
   },
   {
     "id": "Yuumi",
@@ -998,7 +1385,10 @@
       "Support",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yuumi.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yuumi.png",
+    "positions": [
+      "support"
+    ]
   },
   {
     "id": "Irelia",
@@ -1007,7 +1397,11 @@
       "Fighter",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Irelia.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Irelia.png",
+    "positions": [
+      "top",
+      "mid"
+    ]
   },
   {
     "id": "Evelynn",
@@ -1016,7 +1410,10 @@
       "Assassin",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Evelynn.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Evelynn.png",
+    "positions": [
+      "jungle"
+    ]
   },
   {
     "id": "Ezreal",
@@ -1025,7 +1422,11 @@
       "Marksman",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ezreal.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ezreal.png",
+    "positions": [
+      "mid",
+      "adc"
+    ]
   },
   {
     "id": "Illaoi",
@@ -1034,7 +1435,10 @@
       "Fighter",
       "Tank"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Illaoi.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Illaoi.png",
+    "positions": [
+      "top"
+    ]
   },
   {
     "id": "JarvanIV",
@@ -1043,7 +1447,10 @@
       "Fighter",
       "Tank"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/JarvanIV.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/JarvanIV.png",
+    "positions": [
+      "jungle"
+    ]
   },
   {
     "id": "Xayah",
@@ -1051,7 +1458,10 @@
     "tags": [
       "Marksman"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Xayah.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Xayah.png",
+    "positions": [
+      "adc"
+    ]
   },
   {
     "id": "Zyra",
@@ -1060,7 +1470,11 @@
       "Mage",
       "Support"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Zyra.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Zyra.png",
+    "positions": [
+      "jungle",
+      "support"
+    ]
   },
   {
     "id": "Zac",
@@ -1069,7 +1483,10 @@
       "Tank",
       "Fighter"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Zac.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Zac.png",
+    "positions": [
+      "jungle"
+    ]
   },
   {
     "id": "Zaahen",
@@ -1077,7 +1494,11 @@
     "tags": [
       "Fighter"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Zaahen.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Zaahen.png",
+    "positions": [
+      "top",
+      "jungle"
+    ]
   },
   {
     "id": "Janna",
@@ -1086,7 +1507,10 @@
       "Support",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Janna.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Janna.png",
+    "positions": [
+      "support"
+    ]
   },
   {
     "id": "Jax",
@@ -1094,7 +1518,11 @@
     "tags": [
       "Fighter"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Jax.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Jax.png",
+    "positions": [
+      "top",
+      "jungle"
+    ]
   },
   {
     "id": "Zed",
@@ -1102,7 +1530,11 @@
     "tags": [
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Zed.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Zed.png",
+    "positions": [
+      "jungle",
+      "mid"
+    ]
   },
   {
     "id": "Xerath",
@@ -1111,7 +1543,11 @@
       "Mage",
       "Support"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Xerath.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Xerath.png",
+    "positions": [
+      "mid",
+      "support"
+    ]
   },
   {
     "id": "Zeri",
@@ -1119,7 +1555,10 @@
     "tags": [
       "Marksman"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Zeri.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Zeri.png",
+    "positions": [
+      "adc"
+    ]
   },
   {
     "id": "Jayce",
@@ -1128,7 +1567,11 @@
       "Fighter",
       "Marksman"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Jayce.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Jayce.png",
+    "positions": [
+      "top",
+      "jungle"
+    ]
   },
   {
     "id": "Zoe",
@@ -1136,7 +1579,11 @@
     "tags": [
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Zoe.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Zoe.png",
+    "positions": [
+      "mid",
+      "support"
+    ]
   },
   {
     "id": "Ziggs",
@@ -1144,7 +1591,11 @@
     "tags": [
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ziggs.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ziggs.png",
+    "positions": [
+      "mid",
+      "adc"
+    ]
   },
   {
     "id": "Jhin",
@@ -1153,7 +1604,10 @@
       "Marksman",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Jhin.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Jhin.png",
+    "positions": [
+      "adc"
+    ]
   },
   {
     "id": "Zilean",
@@ -1162,7 +1616,10 @@
       "Support",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Zilean.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Zilean.png",
+    "positions": [
+      "support"
+    ]
   },
   {
     "id": "Jinx",
@@ -1170,7 +1627,10 @@
     "tags": [
       "Marksman"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Jinx.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Jinx.png",
+    "positions": [
+      "adc"
+    ]
   },
   {
     "id": "Chogath",
@@ -1179,7 +1639,11 @@
       "Tank",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Chogath.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Chogath.png",
+    "positions": [
+      "top",
+      "jungle"
+    ]
   },
   {
     "id": "Karma",
@@ -1188,7 +1652,10 @@
       "Mage",
       "Support"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Karma.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Karma.png",
+    "positions": [
+      "support"
+    ]
   },
   {
     "id": "Camille",
@@ -1197,7 +1664,11 @@
       "Fighter",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Camille.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Camille.png",
+    "positions": [
+      "top",
+      "support"
+    ]
   },
   {
     "id": "Kassadin",
@@ -1206,7 +1677,10 @@
       "Assassin",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kassadin.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kassadin.png",
+    "positions": [
+      "mid"
+    ]
   },
   {
     "id": "Karthus",
@@ -1214,7 +1688,11 @@
     "tags": [
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Karthus.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Karthus.png",
+    "positions": [
+      "jungle",
+      "adc"
+    ]
   },
   {
     "id": "Cassiopeia",
@@ -1222,7 +1700,10 @@
     "tags": [
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Cassiopeia.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Cassiopeia.png",
+    "positions": [
+      "mid"
+    ]
   },
   {
     "id": "Kaisa",
@@ -1231,7 +1712,10 @@
       "Marksman",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kaisa.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kaisa.png",
+    "positions": [
+      "adc"
+    ]
   },
   {
     "id": "Khazix",
@@ -1239,7 +1723,10 @@
     "tags": [
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Khazix.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Khazix.png",
+    "positions": [
+      "jungle"
+    ]
   },
   {
     "id": "Katarina",
@@ -1248,7 +1735,11 @@
       "Assassin",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Katarina.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Katarina.png",
+    "positions": [
+      "mid",
+      "adc"
+    ]
   },
   {
     "id": "Kalista",
@@ -1256,7 +1747,10 @@
     "tags": [
       "Marksman"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kalista.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kalista.png",
+    "positions": [
+      "adc"
+    ]
   },
   {
     "id": "Kennen",
@@ -1264,7 +1758,10 @@
     "tags": [
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kennen.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kennen.png",
+    "positions": [
+      "top"
+    ]
   },
   {
     "id": "Caitlyn",
@@ -1272,7 +1769,10 @@
     "tags": [
       "Marksman"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Caitlyn.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Caitlyn.png",
+    "positions": [
+      "adc"
+    ]
   },
   {
     "id": "Kayn",
@@ -1281,7 +1781,10 @@
       "Fighter",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kayn.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kayn.png",
+    "positions": [
+      "jungle"
+    ]
   },
   {
     "id": "Kayle",
@@ -1290,7 +1793,10 @@
       "Marksman",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kayle.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kayle.png",
+    "positions": [
+      "top"
+    ]
   },
   {
     "id": "KogMaw",
@@ -1299,7 +1805,10 @@
       "Marksman",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/KogMaw.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/KogMaw.png",
+    "positions": [
+      "adc"
+    ]
   },
   {
     "id": "Corki",
@@ -1308,7 +1817,10 @@
       "Marksman",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Corki.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Corki.png",
+    "positions": [
+      "adc"
+    ]
   },
   {
     "id": "Quinn",
@@ -1317,7 +1829,10 @@
       "Marksman",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Quinn.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Quinn.png",
+    "positions": [
+      "top"
+    ]
   },
   {
     "id": "KSante",
@@ -1326,7 +1841,10 @@
       "Tank",
       "Fighter"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/KSante.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/KSante.png",
+    "positions": [
+      "top"
+    ]
   },
   {
     "id": "Kled",
@@ -1334,7 +1852,10 @@
     "tags": [
       "Fighter"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kled.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kled.png",
+    "positions": [
+      "top"
+    ]
   },
   {
     "id": "Qiyana",
@@ -1342,7 +1863,10 @@
     "tags": [
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Qiyana.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Qiyana.png",
+    "positions": [
+      "mid"
+    ]
   },
   {
     "id": "Kindred",
@@ -1350,7 +1874,10 @@
     "tags": [
       "Marksman"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kindred.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kindred.png",
+    "positions": [
+      "jungle"
+    ]
   },
   {
     "id": "Taric",
@@ -1359,7 +1886,10 @@
       "Support",
       "Tank"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Taric.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Taric.png",
+    "positions": [
+      "support"
+    ]
   },
   {
     "id": "Talon",
@@ -1367,7 +1897,11 @@
     "tags": [
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Talon.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Talon.png",
+    "positions": [
+      "jungle",
+      "mid"
+    ]
   },
   {
     "id": "Taliyah",
@@ -1376,7 +1910,11 @@
       "Mage",
       "Support"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Taliyah.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Taliyah.png",
+    "positions": [
+      "jungle",
+      "mid"
+    ]
   },
   {
     "id": "TahmKench",
@@ -1385,7 +1923,11 @@
       "Tank",
       "Support"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/TahmKench.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/TahmKench.png",
+    "positions": [
+      "top",
+      "support"
+    ]
   },
   {
     "id": "Trundle",
@@ -1394,7 +1936,11 @@
       "Fighter",
       "Tank"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Trundle.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Trundle.png",
+    "positions": [
+      "top",
+      "jungle"
+    ]
   },
   {
     "id": "Tristana",
@@ -1403,7 +1949,10 @@
       "Marksman",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Tristana.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Tristana.png",
+    "positions": [
+      "adc"
+    ]
   },
   {
     "id": "Tryndamere",
@@ -1412,7 +1961,11 @@
       "Fighter",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Tryndamere.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Tryndamere.png",
+    "positions": [
+      "top",
+      "jungle"
+    ]
   },
   {
     "id": "TwistedFate",
@@ -1421,7 +1974,10 @@
       "Mage",
       "Marksman"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/TwistedFate.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/TwistedFate.png",
+    "positions": [
+      "mid"
+    ]
   },
   {
     "id": "Twitch",
@@ -1430,7 +1986,10 @@
       "Marksman",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Twitch.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Twitch.png",
+    "positions": [
+      "adc"
+    ]
   },
   {
     "id": "Teemo",
@@ -1439,7 +1998,12 @@
       "Marksman",
       "Mage"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Teemo.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Teemo.png",
+    "positions": [
+      "top",
+      "jungle",
+      "support"
+    ]
   },
   {
     "id": "Pyke",
@@ -1448,7 +2012,10 @@
       "Support",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Pyke.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Pyke.png",
+    "positions": [
+      "support"
+    ]
   },
   {
     "id": "Pantheon",
@@ -1457,7 +2024,12 @@
       "Fighter",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Pantheon.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Pantheon.png",
+    "positions": [
+      "top",
+      "mid",
+      "support"
+    ]
   },
   {
     "id": "Fiddlesticks",
@@ -1466,7 +2038,10 @@
       "Mage",
       "Support"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Fiddlesticks.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Fiddlesticks.png",
+    "positions": [
+      "jungle"
+    ]
   },
   {
     "id": "Fiora",
@@ -1475,7 +2050,10 @@
       "Fighter",
       "Assassin"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Fiora.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Fiora.png",
+    "positions": [
+      "top"
+    ]
   },
   {
     "id": "Fizz",
@@ -1484,7 +2062,11 @@
       "Assassin",
       "Fighter"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Fizz.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Fizz.png",
+    "positions": [
+      "jungle",
+      "mid"
+    ]
   },
   {
     "id": "Heimerdinger",
@@ -1493,7 +2075,11 @@
       "Mage",
       "Support"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Heimerdinger.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Heimerdinger.png",
+    "positions": [
+      "top",
+      "mid"
+    ]
   },
   {
     "id": "Hecarim",
@@ -1502,7 +2088,10 @@
       "Fighter",
       "Tank"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Hecarim.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Hecarim.png",
+    "positions": [
+      "jungle"
+    ]
   },
   {
     "id": "Hwei",
@@ -1511,6 +2100,11 @@
       "Mage",
       "Support"
     ],
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Hwei.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Hwei.png",
+    "positions": [
+      "mid",
+      "adc",
+      "support"
+    ]
   }
 ]

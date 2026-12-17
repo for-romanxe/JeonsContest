@@ -3,7 +3,7 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp
 const pos = { TOP: '탑', JGL: '정글', MID: '미드', ADC: '원딜', SUP: '서포터' };
 const routes = [['home', 'Home', '대회 홈'], ['participants', 'Participants', '참가자'], ['auction', 'Auction', '선수 경매'], ['teams', 'Teams', '팀 정보'], ['draft', 'Draft', '모의 밴픽'], ['schedule', 'Schedule', '일정 달력'], ['results', 'Results', '경기 결과']];
 const page = document.body.dataset.page;
-const ui = { search: '', position: '', championSearch: '', selected: null, privateBans: { BLUE: [], RED: [] }, adminSide: 'BLUE', month: new Date().getMonth(), year: new Date().getFullYear(), bid: null };
+const ui = { search: '', position: '', championSearch: '', championPosition: 'all', selected: null, privateBans: { BLUE: [], RED: [] }, adminSide: 'BLUE', month: new Date().getMonth(), year: new Date().getFullYear(), bid: null };
 let state, champions = [], offset = 0, refreshing = false;
 const team = id => state.teams.find(t => t.id === id);
 const player = id => state.players.find(p => p.id === id);
@@ -130,11 +130,11 @@ function renderDraft() {
   const canChoose = side && canTeam(s[side]) && !g.winner && (privateStage ? !g.confirmed[side] : !!s.step);
   const used = privateStage ? (side ? g.bans[side] : []) : [...g.bans.BLUE, ...g.bans.RED, ...g.actions.map(a => a.championId)];
   const restricted = s.forbidden[side] || [];
-  const candidates = champions.filter(c => c.name.toLowerCase().includes(ui.championSearch.toLowerCase()) || c.id.toLowerCase().includes(ui.championSearch.toLowerCase()));
+  const candidates = champions.filter(c => (ui.championPosition === 'all' || c.positions.includes(ui.championPosition)) && (c.name.toLowerCase().includes(ui.championSearch.toLowerCase()) || c.id.toLowerCase().includes(ui.championSearch.toLowerCase())));
   const chosen = side ? ui.privateBans[side] : [];
   const status = privateStage ? '양 팀 밴 5개 비공개 선택 · 양 팀 확정 후 동시 공개' : g.phase === 'complete' ? '밴픽 완료 · 운영자 경기 결과 입력 대기' : (side === 'BLUE' ? '블루' : '레드') + ' 팀 차례 · ' + (s.step?.label || '');
   html += `<div class="row between"><div class="row"><span class="badge">${labelMode(s.mode)}</span><span class="muted">${s.bestOf}판 ${Math.ceil(s.bestOf / 2)}선승제 · ${s.games.length}세트</span></div><span class="muted">${esc(priorityText())}</span></div><div class="draft-status">${status}</div>`;
-  html += `<section class="draft-desk">${sideBoard('BLUE')}<section class="panel draft-center stack">${privateStage && isAdmin() ? field('조작할 진영 (운영자)', 'admin-side', select('admin-side', options([['BLUE', '블루 진영'], ['RED', '레드 진영']], ui.adminSide))) : ''}${field('챔피언 검색', 'champion-search', input('champion-search', 'search', `value="${esc(ui.championSearch)}" placeholder="챔피언 이름 검색"`))}<div class="champion-grid">${candidates.map(c => {
+  html += `<section class="draft-desk">${sideBoard('BLUE')}<section class="panel draft-center stack">${privateStage && isAdmin() ? field('조작할 진영 (운영자)', 'admin-side', select('admin-side', options([['BLUE', '블루 진영'], ['RED', '레드 진영']], ui.adminSide))) : ''}${field('챔피언 검색', 'champion-search', input('champion-search', 'search', `value="${esc(ui.championSearch)}" placeholder="챔피언 이름 검색"`))}<div class="actions" role="group" aria-label="챔피언 라인 필터">${[['all','전체'],['top','탑'],['jungle','정글'],['mid','미드'],['adc','원딜'],['support','서포터']].map(([id, label]) => `<button type="button" class="btn small ${ui.championPosition === id ? 'primary' : ''}" data-action="champion-position" data-position="${id}" aria-pressed="${ui.championPosition === id}">${label}</button>`).join('')}</div><div class="champion-grid">${candidates.map(c => {
     const selected = privateStage ? chosen.includes(c.id) : ui.selected === c.id;
     const disabled = !canChoose || used.includes(c.id) || restricted.includes(c.id);
     return `<button class="champion ${selected ? 'selected' : ''}" type="button" data-action="choose-champion" data-id="${c.id}" ${disabled ? 'disabled' : ''} title="${esc(c.name)}${restricted.includes(c.id) ? ' · 피어리스 사용 제한' : used.includes(c.id) ? ' · 이미 사용됨' : ''}" aria-label="${esc(c.name)}${restricted.includes(c.id) ? ' · 피어리스 제한' : ''}" aria-pressed="${selected}"><img src="${esc(c.image)}" alt="" loading="lazy"><span>${esc(c.name)}</span></button>`;
@@ -227,6 +227,7 @@ document.addEventListener('click', async event => {
     }
     else if (action === 'publish-order' || action === 'start-auction' || action === 'start-tournament') { await act(action); toast('진행 상태를 변경했습니다.'); }
     else if (action === 'bid-increment') { ui.bid = state.auction.amount + Number(button.dataset.value); $('#bid-amount').value = ui.bid; }
+    else if (action === 'champion-position') { ui.championPosition = button.dataset.position; render(); }
     else if (action === 'choose-champion') {
       const privateStage = state.series.mode === 'private' && !game().revealed;
       if (privateStage) {
