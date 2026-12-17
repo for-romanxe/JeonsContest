@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ko"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>선수 경매 — 전낳대 (전준영이 낳은 대회) SEASON 1</title>
+  <title>선수 경매 — 전낳대 SEASON 1</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -107,15 +107,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <style>
     .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
     [hidden] { display: none !important; }
+    .arena-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(118, 91, 0, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(118, 91, 0, 0.08) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+    .spotlight-radial {
+      background: radial-gradient(circle at 70% 42%, rgba(22, 139, 255, 0.12) 0%, rgba(244, 197, 66, 0.07) 32%, rgba(8, 13, 32, 0) 68%);
+    }
   </style>
+  <link rel="stylesheet" href="/assets/site.css">
 </head>
-<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
-
-  <!-- Shared Broadcast Header -->
-  <header class="sticky top-0 z-40 bg-surface-container border-b border-gold-rule">
+<body data-page="auction">
+<header class="sticky top-0 z-40 bg-surface-container border-b border-gold-rule">
     <div class="max-w-[1440px] mx-auto px-gutter-md lg:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
       <a href="../home/Home.html" class="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded">
-        <img src="https://lh3.googleusercontent.com/aida/ALJJyrASaQSi7q4J-YT3yr2msYO_HCZ6QACYQGE4Uqt4SMkZyHnSdxhqd8_zaAfR8cyMjY0FmAqveBm9nZu6nBWVYg03LwAeqTeji8dp41BQHyyrxCmKYzDhMW-m3_MvHoXDo7FsNCfPc70e2GpYRSgPCiL1e8Tbbgrr5wE4geGvyJ8MJz1-5P8Zapl2STUgbbn-bQRqf_p_F87DwLbjgn40PiSSbJcynxCsztj0OfqsMN9f6MgxnPeg0Vgkudc" alt="전준영이 낳은 대회 SEASON 1 공식 로고" class="h-10 w-10 object-contain shrink-0">
+        <img src="/public/images/jeonnatdae-season1.png" alt="전준영이 낳은 대회 SEASON 1 공식 로고" class="h-10 w-10 object-contain shrink-0">
         <div class="flex items-baseline gap-gutter-sm">
           <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tracking-tight">전낳대</span>
           <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">SEASON 1</span>
@@ -123,13 +131,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </a>
 
       <nav aria-label="주요 메뉴" class="hidden md:flex items-center gap-gutter-xs h-full">
-        <a href="../home/Home.html" class="h-full inline-flex items-center px-gutter-md border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition-colors duration-state-change font-label text-label-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+        <a href="../home/Home.html" aria-current="page" class="h-full inline-flex items-center px-gutter-md border-b-2 border-primary text-primary font-label text-label-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
           <span data-design-text-token="label-lg">대회 홈</span>
         </a>
         <a href="../participants/Participants.html" class="h-full inline-flex items-center px-gutter-md border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition-colors duration-state-change font-label text-label-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
           <span data-design-text-token="label-lg">참가자</span>
         </a>
-        <a href="../auction/Auction.html" aria-current="page" class="h-full inline-flex items-center px-gutter-md border-b-2 border-primary text-primary font-label text-label-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+        <a href="../auction/Auction.html" class="h-full inline-flex items-center px-gutter-md border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition-colors duration-state-change font-label text-label-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
           <span data-design-text-token="label-lg">선수 경매</span>
         </a>
         <a href="../draft/Draft.html" class="h-full inline-flex items-center px-gutter-md border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition-colors duration-state-change font-label text-label-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
@@ -147,477 +155,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </div>
 
+    <!-- Mobile Navigation Drawer -->
     <nav id="mobile-nav" aria-label="모바일 메뉴" hidden class="md:hidden bg-surface-container-low border-t border-outline px-gutter-md py-gutter-sm">
       <div class="flex flex-col gap-gutter-xs">
-        <a href="../home/Home.html" class="px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">대회 홈</a>
+        <a href="../home/Home.html" aria-current="page" class="px-gutter-md py-gutter-sm rounded bg-surface-container-high text-primary font-label text-label-lg">대회 홈</a>
         <a href="../participants/Participants.html" class="px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">참가자</a>
-        <a href="../auction/Auction.html" aria-current="page" class="px-gutter-md py-gutter-sm rounded bg-surface-container-high text-primary font-label text-label-lg">선수 경매</a>
+        <a href="../auction/Auction.html" class="px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">선수 경매</a>
         <a href="../draft/Draft.html" class="px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">모의 밴픽</a>
       </div>
     </nav>
   </header>
-
-  <main class="flex-1 max-w-[1440px] w-full mx-auto px-gutter-md lg:px-gutter-xl py-gutter-xl flex flex-col gap-gutter-lg">
-    <!-- Top Context Header -->
-    <section class="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-md border-b border-gold-rule pb-gutter-md">
-      <div class="flex flex-col gap-gutter-xs">
-        <div class="flex flex-wrap items-center gap-gutter-sm">
-          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface">선수 경매</h1>
-          <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-sm bg-primary-container text-on-primary-container border border-gold-rule">체험용 예시 · 진행 중 상태</span>
-        </div>
-        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
-          선수는 <strong class="text-on-surface font-semibold">선수 무작위 추첨</strong> 순서로 호명되며, 모든 팀장은 동일하게 <strong class="text-primary font-semibold">1,000P</strong>로 시작합니다. 세부 경매 규정은 확정 전입니다.
-        </p>
-      </div>
-
-      <div class="flex items-center gap-gutter-sm">
-        <button id="draw-player-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm bg-surface-container-high text-on-surface border border-gold-rule px-gutter-lg py-gutter-sm rounded font-label text-label-lg transition-colors duration-state-change hover:border-primary hover:bg-surface-container-highest focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-          <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">casino</span>
-          <span data-design-text-token="label-lg">선수 무작위 추첨</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- Operational Centerpiece: Nominated Player + Bidding Desk + Moderator -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
-      <!-- Current Nominated Player -->
-      <article class="lg:col-span-5 bg-surface-container border border-gold-rule rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
-        <div class="flex flex-col gap-gutter-md">
-          <div class="flex items-center justify-between border-b border-outline pb-gutter-sm">
-            <span data-design-text-token="label-md" class="font-label text-label-md text-primary">현재 호명 선수</span>
-            <span id="nominee-queue-info" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">대기 풀 8명</span>
-          </div>
-
-          <div class="flex flex-col gap-gutter-sm">
-            <div class="flex items-baseline justify-between gap-gutter-sm">
-              <h2 id="nominee-name" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">탑신병자김씨#KR1</h2>
-              <span id="nominee-tier" data-design-text-token="label-md" class="font-label text-label-md px-gutter-sm py-gutter-xs rounded-sm bg-blue-side-container text-on-blue-side-container">다이아몬드 IV</span>
-            </div>
-
-            <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
-              <div class="bg-surface-container-low border border-outline rounded p-gutter-sm">
-                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">주 포지션</span>
-                <span id="nominee-main" data-design-text-token="title-md" class="font-title text-title-md text-primary">TOP (탑)</span>
-              </div>
-              <div class="bg-surface-container-low border border-outline rounded p-gutter-sm">
-                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">부 포지션</span>
-                <span id="nominee-sub" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">JGL (정글)</span>
-              </div>
-            </div>
-
-            <div class="bg-surface-container-low border border-outline rounded p-gutter-sm">
-              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block mb-gutter-xs">선호 챔피언</span>
-              <p id="nominee-champs" data-design-text-token="body-md" class="font-body text-body-md text-on-surface">아트록스 · 크산테 · 카밀</p>
-            </div>
-          </div>
-        </div>
-
-        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant border-t border-outline pt-gutter-sm">
-          무작위 추첨으로 호명된 선수에게 각 팀장이 보유 포인트 내에서 입찰합니다.
-        </p>
-      </article>
-
-      <!-- Bidding Desk & Prototype Team Switcher -->
-      <article class="lg:col-span-4 bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
-        <div class="flex flex-col gap-gutter-md">
-          <div class="flex items-center justify-between border-b border-outline pb-gutter-sm">
-            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">현재 최고 입찰</span>
-            <span id="leading-team-badge" data-design-text-token="label-md" class="font-label text-label-md text-blue-side-text">바론 스틸러즈</span>
-          </div>
-
-          <div class="flex items-baseline justify-between bg-surface-container-low border border-outline rounded p-gutter-md">
-            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">현재 입찰가</span>
-            <span id="current-bid-display" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-primary tabular-nums">240P</span>
-          </div>
-
-          <!-- Prototype Team Switcher -->
-          <div class="flex flex-col gap-gutter-xs">
-            <div class="flex items-center justify-between">
-              <label data-design-text-token="label-md" class="font-label text-label-md text-on-surface">체험할 팀 선택</label>
-              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">로컬 데모용 시점 전환</span>
-            </div>
-            <div id="team-switcher" class="grid grid-cols-2 gap-gutter-xs">
-              <!-- Populated by script -->
-            </div>
-          </div>
-
-          <!-- Increment & Submit Bid -->
-          <div class="flex flex-col gap-gutter-sm pt-gutter-xs">
-            <div class="grid grid-cols-3 gap-gutter-xs">
-              <button type="button" data-inc="10" class="inc-btn py-gutter-sm rounded bg-surface-container-high border border-primary text-primary font-mono text-mono-md tabular-nums transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">+10P</button>
-              <button type="button" data-inc="50" class="inc-btn py-gutter-sm rounded bg-surface-container-low border border-outline-variant text-on-surface hover:border-primary font-mono text-mono-md tabular-nums transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">+50P</button>
-              <button type="button" data-inc="100" class="inc-btn py-gutter-sm rounded bg-surface-container-low border border-outline-variant text-on-surface hover:border-primary font-mono text-mono-md tabular-nums transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">+100P</button>
-            </div>
-
-            <button id="place-bid-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40 disabled:cursor-not-allowed">
-              <span id="place-bid-label" data-design-text-token="label-lg">250P 입찰하기</span>
-            </button>
-            <p id="bid-guidance" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant min-h-5"></p>
-          </div>
-        </div>
-      </article>
-
-      <!-- Moderator Controls -->
-      <article class="lg:col-span-3 bg-surface-container-low border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
-        <div class="flex flex-col gap-gutter-sm">
-          <div class="flex items-center justify-between border-b border-outline pb-gutter-sm">
-            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">진행자 제어</h2>
-            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">주최자 전용</span>
-          </div>
-          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-balance">
-            입찰이 마무리되면 주최자(전준영)가 낙찰을 확정하거나 유찰 처리하여 다음 선수로 넘어갑니다.
-          </p>
-        </div>
-
-        <div class="flex flex-col gap-gutter-sm">
-          <button id="confirm-award-btn" type="button" class="w-full py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40 disabled:cursor-not-allowed">
-            <span data-design-text-token="label-lg">낙찰 확정</span>
-          </button>
-          <button id="pass-player-btn" type="button" class="w-full py-gutter-sm rounded bg-red-side-container text-on-red-side-container border border-red-side font-label text-label-lg hover:bg-red-side hover:text-on-red-side transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-side">
-            <span data-design-text-token="label-lg">유찰</span>
-          </button>
-        </div>
-      </article>
-    </section>
-
-    <!-- Four Team Budget & Roster Columns -->
-    <section class="flex flex-col gap-gutter-sm">
-      <div class="flex items-center justify-between">
-        <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">팀별 예산 및 로스터 현황 (체험용 예시 · 각 팀 초기 1,000P)</h2>
-        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">팀장 포함 5인 정원</span>
-      </div>
-
-      <div id="teams-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
-        <!-- Populated by script -->
-      </div>
-    </section>
-
-    <!-- Concise Bid / Award History -->
-    <section class="flex flex-col gap-gutter-sm">
-      <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">최근 입찰 및 낙찰 기록</h2>
-      <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full bg-surface-container border border-outline-variant rounded-md overflow-hidden">
-        <table class="w-full text-left border-collapse">
-          <thead class="bg-surface-container-low border-b border-gold-rule">
-            <tr>
-              <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">구분</th>
-              <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">대상 선수</th>
-              <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">팀</th>
-              <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant text-right">포인트</th>
-            </tr>
-          </thead>
-          <tbody id="history-tbody" class="divide-y divide-outline">
-            <!-- Populated by script -->
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </main>
-
-  <!-- Shared Broadcast Footer -->
-  <footer class="border-t border-gold-rule bg-surface-container-low py-gutter-lg">
-    <div class="max-w-[1440px] mx-auto px-gutter-md lg:px-gutter-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-sm">
-      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">
-        전낳대 (전준영이 낳은 대회) SEASON 1 · 주최 전준영
-      </p>
-      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
-        본 대회는 라이엇 게임즈(Riot Games)의 공식 대회가 아닌 지인 중심의 독립 커뮤니티 친선 대회입니다.
-      </p>
-    </div>
-  </footer>
-
-  <script>
-    (function () {
-      const mobileBtn = document.getElementById('mobile-menu-btn');
-      const mobileNav = document.getElementById('mobile-nav');
-      if (mobileBtn && mobileNav) {
-        mobileBtn.addEventListener('click', function () {
-          const isHidden = mobileNav.hasAttribute('hidden');
-          if (isHidden) {
-            mobileNav.removeAttribute('hidden');
-            mobileBtn.setAttribute('aria-expanded', 'true');
-          } else {
-            mobileNav.setAttribute('hidden', '');
-            mobileBtn.setAttribute('aria-expanded', 'false');
-          }
-        });
-      }
-
-      const teams = [
-        {
-          id: 't1',
-          name: '전준영 팀',
-          points: 780,
-          roster: [
-            { name: '전준영#KR1', pos: 'JGL', note: '팀장' },
-            { name: '정글차이인정#KR1', pos: 'JGL', note: '220P' }
-          ]
-        },
-        {
-          id: 't2',
-          name: '칼바람 장인단',
-          points: 540,
-          roster: [
-            { name: '칼바람장인#KR1', pos: 'MID', note: '팀장' },
-            { name: '미드오픈장인#KR1', pos: 'MID', note: '190P' },
-            { name: '원딜보호협회#KR1', pos: 'SUP', note: '270P' }
-          ]
-        },
-        {
-          id: 't3',
-          name: '바론 스틸러즈',
-          points: 710,
-          roster: [
-            { name: '스마이트미스#KR1', pos: 'ADC', note: '팀장' },
-            { name: '와드박는기계#KR1', pos: 'SUP', note: '290P' }
-          ]
-        },
-        {
-          id: 't4',
-          name: '넥서스 수호대',
-          points: 1000,
-          roster: [
-            { name: '서폿캐리중#KR1', pos: 'SUP', note: '팀장' }
-          ]
-        }
-      ];
-
-      const pool = [
-        { name: '탑신병자김씨#KR1', tier: '다이아몬드 IV', main: 'TOP (탑)', sub: 'JGL (정글)', champs: '아트록스 · 크산테 · 카밀' },
-        { name: '점멸은D키#KR1', tier: '골드 II', main: 'ADC (원딜)', sub: 'SUP (서포터)', champs: '카이사 · 징크스 · 이즈리얼' },
-        { name: '귀환타다죽음#KR1', tier: '플래티넘 IV', main: 'TOP (탑)', sub: 'MID (미드)', champs: '잭스 · 레넥톤 · 나르' },
-        { name: '대포미니언#KR1', tier: '골드 III', main: 'ADC (원딜)', sub: 'TOP (탑)', champs: '진 · 루시안 · 케이틀린' },
-        { name: '솔랭전사박군#KR1', tier: '에메랄드 I', main: 'MID (미드)', sub: 'JGL (정글)', champs: '아지르 · 오리아나 · 사일러스' },
-        { name: '한타만보는남자#KR1', tier: '플래티넘 III', main: 'TOP (탑)', sub: 'SUP (서포터)', champs: '마오카이 · 뽀삐 · 오른' },
-        { name: '부쉬매복중#KR1', tier: '골드 I', main: 'JGL (정글)', sub: 'MID (미드)', champs: '리 신 · 바이 · 세주아니' },
-        { name: '협곡의전령#KR1', tier: '실버 II', main: 'SUP (서포터)', sub: 'TOP (탑)', champs: '노틸러스 · 렐 · 라칸' }
-      ];
-
-      const history = [
-        { type: '입찰', player: '탑신병자김씨#KR1', team: '바론 스틸러즈', points: '240P' },
-        { type: '낙찰', player: '와드박는기계#KR1', team: '바론 스틸러즈', points: '290P' },
-        { type: '낙찰', player: '원딜보호협회#KR1', team: '칼바람 장인단', points: '270P' },
-        { type: '낙찰', player: '정글차이인정#KR1', team: '전준영 팀', points: '220P' },
-        { type: '낙찰', player: '미드오픈장인#KR1', team: '칼바람 장인단', points: '190P' }
-      ];
-
-      let currentPoolIdx = 0;
-      let currentBid = 240;
-      let leadingTeamId = 't3';
-      let activeTeamId = 't1';
-      let selectedInc = 10;
-
-      const nomineeName = document.getElementById('nominee-name');
-      const nomineeTier = document.getElementById('nominee-tier');
-      const nomineeMain = document.getElementById('nominee-main');
-      const nomineeSub = document.getElementById('nominee-sub');
-      const nomineeChamps = document.getElementById('nominee-champs');
-      const nomineeQueue = document.getElementById('nominee-queue-info');
-      const bidDisplay = document.getElementById('current-bid-display');
-      const leadingBadge = document.getElementById('leading-team-badge');
-      const teamSwitcher = document.getElementById('team-switcher');
-      const placeBidBtn = document.getElementById('place-bid-btn');
-      const placeBidLabel = document.getElementById('place-bid-label');
-      const bidGuidance = document.getElementById('bid-guidance');
-      const confirmAwardBtn = document.getElementById('confirm-award-btn');
-      const passPlayerBtn = document.getElementById('pass-player-btn');
-      const drawPlayerBtn = document.getElementById('draw-player-btn');
-      const teamsGrid = document.getElementById('teams-grid');
-      const historyTbody = document.getElementById('history-tbody');
-      const incBtns = document.querySelectorAll('.inc-btn');
-
-      function getTeam(id) {
-        return teams.find(function (t) { return t.id === id; });
-      }
-
-      function renderAll() {
-        const nominee = pool[currentPoolIdx];
-        if (nominee) {
-          nomineeName.textContent = nominee.name;
-          nomineeTier.textContent = nominee.tier;
-          nomineeMain.textContent = nominee.main;
-          nomineeSub.textContent = nominee.sub;
-          nomineeChamps.textContent = nominee.champs;
-        } else {
-          nomineeName.textContent = '추첨 대기 선수 없음';
-          nomineeTier.textContent = '종료';
-          nomineeMain.textContent = '-';
-          nomineeSub.textContent = '-';
-          nomineeChamps.textContent = '모든 예시 선수가 호명되었습니다.';
-        }
-        nomineeQueue.textContent = '남은 풀 ' + pool.length + '명';
-
-        bidDisplay.textContent = currentBid + 'P';
-        const leader = leadingTeamId ? getTeam(leadingTeamId) : null;
-        leadingBadge.textContent = leader ? leader.name : '입찰 대기 중';
-
-        // Team switcher
-        teamSwitcher.innerHTML = teams.map(function (t) {
-          const isSelected = t.id === activeTeamId;
-          const cls = isSelected
-            ? 'px-gutter-sm py-gutter-xs rounded text-left bg-primary-container border border-primary text-on-primary-container font-label text-label-sm'
-            : 'px-gutter-sm py-gutter-xs rounded text-left bg-surface-container-low border border-outline-variant text-on-surface-variant hover:text-on-surface hover:border-primary font-label text-label-sm';
-          return '<button type="button" data-team-id="' + t.id + '" class="switch-team-btn ' + cls + '">' +
-            '<span class="block truncate">' + t.name + '</span>' +
-            '<span class="font-mono text-mono-sm tabular-nums text-primary">' + t.points + 'P (' + t.roster.length + '/5)</span>' +
-          '</button>';
-        }).join('');
-
-        document.querySelectorAll('.switch-team-btn').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            activeTeamId = btn.getAttribute('data-team-id');
-            renderAll();
-          });
-        });
-
-        // Bid button state & guidance
-        const activeTeam = getTeam(activeTeamId);
-        const nextBid = leadingTeamId ? currentBid + selectedInc : selectedInc;
-        placeBidLabel.textContent = nextBid + 'P 입찰하기';
-
-        let disableReason = '';
-        if (!nominee) {
-          disableReason = '호명된 선수가 없습니다.';
-        } else if (activeTeam.roster.length >= 5) {
-          disableReason = activeTeam.name + '은(는) 정원(5/5)이 가득 찼습니다.';
-        } else if (leadingTeamId === activeTeam.id) {
-          disableReason = '현재 최고 입찰 팀입니다.';
-        } else if (activeTeam.points < nextBid) {
-          disableReason = activeTeam.name + ' 잔여 포인트(' + activeTeam.points + 'P)가 부족합니다.';
-        }
-
-        if (disableReason) {
-          placeBidBtn.setAttribute('disabled', '');
-          bidGuidance.textContent = disableReason;
-          bidGuidance.classList.add('text-red-side-text');
-          bidGuidance.classList.remove('text-on-surface-variant');
-        } else {
-          placeBidBtn.removeAttribute('disabled');
-          bidGuidance.textContent = activeTeam.name + ' 시점으로 ' + nextBid + 'P 입찰 가능';
-          bidGuidance.classList.remove('text-red-side-text');
-          bidGuidance.classList.add('text-on-surface-variant');
-        }
-
-        if (!nominee || !leadingTeamId) {
-          confirmAwardBtn.setAttribute('disabled', '');
-        } else {
-          confirmAwardBtn.removeAttribute('disabled');
-        }
-
-        // 4 Team columns
-        teamsGrid.innerHTML = teams.map(function (t) {
-          const isActive = t.id === activeTeamId;
-          const borderCls = isActive ? 'border-primary' : 'border-outline-variant';
-          const slotsHtml = Array.from({ length: 5 }).map(function (_, idx) {
-            const member = t.roster[idx];
-            if (member) {
-              return '<li class="flex items-center justify-between px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-low border border-outline">' +
-                '<div class="flex items-center gap-gutter-xs">' +
-                  '<span class="font-mono text-mono-sm text-primary">' + member.pos + '</span>' +
-                  '<span class="font-body text-body-sm text-on-surface">' + member.name + '</span>' +
-                '</div>' +
-                '<span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">' + member.note + '</span>' +
-              '</li>';
-            }
-            return '<li class="flex items-center justify-between px-gutter-sm py-gutter-xs rounded-sm border border-dashed border-outline text-on-surface-variant">' +
-              '<span class="font-body text-body-sm">빈 슬롯</span>' +
-              '<span class="font-mono text-mono-sm">-</span>' +
-            '</li>';
-          }).join('');
-
-          return '<article class="bg-surface-container border ' + borderCls + ' rounded-md p-gutter-md flex flex-col gap-gutter-md">' +
-            '<header class="flex items-start justify-between border-b border-outline pb-gutter-sm">' +
-              '<div>' +
-                '<h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">' + t.name + '</h3>' +
-                '<span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">초기 1,000P · ' + t.roster.length + '/5명</span>' +
-              '</div>' +
-              '<span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums">' + t.points + 'P</span>' +
-            '</header>' +
-            '<ul class="flex flex-col gap-gutter-xs">' + slotsHtml + '</ul>' +
-          '</article>';
-        }).join('');
-
-        // History table
-        historyTbody.innerHTML = history.slice(0, 8).map(function (h) {
-          const typeCls = h.type === '낙찰' ? 'text-primary' : (h.type === '유찰' ? 'text-red-side-text' : 'text-blue-side-text');
-          return '<tr>' +
-            '<td class="px-gutter-md py-gutter-xs font-label text-label-sm ' + typeCls + '">' + h.type + '</td>' +
-            '<td class="px-gutter-md py-gutter-xs font-body text-body-sm text-on-surface">' + h.player + '</td>' +
-            '<td class="px-gutter-md py-gutter-xs font-body text-body-sm text-on-surface-variant">' + h.team + '</td>' +
-            '<td class="px-gutter-md py-gutter-xs font-mono text-mono-sm text-on-surface text-right tabular-nums">' + h.points + '</td>' +
-          '</tr>';
-        }).join('');
-      }
-
-      incBtns.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          selectedInc = parseInt(btn.getAttribute('data-inc'), 10);
-          incBtns.forEach(function (b) {
-            if (b === btn) {
-              b.classList.add('bg-surface-container-high', 'border-primary', 'text-primary');
-              b.classList.remove('bg-surface-container-low', 'border-outline-variant', 'text-on-surface');
-            } else {
-              b.classList.remove('bg-surface-container-high', 'border-primary', 'text-primary');
-              b.classList.add('bg-surface-container-low', 'border-outline-variant', 'text-on-surface');
-            }
-          });
-          renderAll();
-        });
-      });
-
-      placeBidBtn.addEventListener('click', function () {
-        const activeTeam = getTeam(activeTeamId);
-        const nominee = pool[currentPoolIdx];
-        if (!nominee) return;
-        const nextBid = leadingTeamId ? currentBid + selectedInc : selectedInc;
-        if (activeTeam.points < nextBid || activeTeam.roster.length >= 5 || leadingTeamId === activeTeam.id) return;
-
-        currentBid = nextBid;
-        leadingTeamId = activeTeam.id;
-        history.unshift({ type: '입찰', player: nominee.name, team: activeTeam.name, points: currentBid + 'P' });
-        renderAll();
-      });
-
-      confirmAwardBtn.addEventListener('click', function () {
-        const nominee = pool[currentPoolIdx];
-        const leader = getTeam(leadingTeamId);
-        if (!nominee || !leader) return;
-
-        leader.points -= currentBid;
-        leader.roster.push({
-          name: nominee.name,
-          pos: nominee.main.split(' ')[0],
-          note: currentBid + 'P'
-        });
-        history.unshift({ type: '낙찰', player: nominee.name, team: leader.name, points: currentBid + 'P' });
-        pool.splice(currentPoolIdx, 1);
-        if (currentPoolIdx >= pool.length) currentPoolIdx = 0;
-        currentBid = 0;
-        leadingTeamId = null;
-        renderAll();
-      });
-
-      passPlayerBtn.addEventListener('click', function () {
-        const nominee = pool[currentPoolIdx];
-        if (!nominee) return;
-        history.unshift({ type: '유찰', player: nominee.name, team: '-', points: '-' });
-        currentPoolIdx = (currentPoolIdx + 1) % pool.length;
-        currentBid = 0;
-        leadingTeamId = null;
-        renderAll();
-      });
-
-      drawPlayerBtn.addEventListener('click', function () {
-        if (pool.length <= 1) return;
-        const nextIdx = Math.floor(Math.random() * pool.length);
-        currentPoolIdx = nextIdx;
-        currentBid = 0;
-        leadingTeamId = null;
-        renderAll();
-      });
-
-      renderAll();
-    })();
-  </script>
-
-
+<main id="app" class="shell"><p class="muted">대회 정보를 불러오는 중입니다.</p></main>
+<footer class="page-footer"><span>전낳대 · 전준영이 낳은 대회 SEASON 1</span><span>체험용 예시 · 일정 미정 · 라이엇 게임즈의 공식 대회가 아닙니다.</span></footer>
+<script type="module" src="/assets/app.js"></script>
 </body></html>

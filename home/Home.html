@@ -117,14 +117,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       background: radial-gradient(circle at 70% 42%, rgba(22, 139, 255, 0.12) 0%, rgba(244, 197, 66, 0.07) 32%, rgba(8, 13, 32, 0) 68%);
     }
   </style>
+<link rel="stylesheet" href="/assets/site.css">
 </head>
-<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<body data-page="home" class="bg-surface text-on-surface font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
   <!-- Shared Broadcast Header -->
   <header class="sticky top-0 z-40 bg-surface-container border-b border-gold-rule">
     <div class="max-w-[1440px] mx-auto px-gutter-md lg:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
       <a href="../home/Home.html" class="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded">
-        <img src="https://lh3.googleusercontent.com/aida/ALJJyrASaQSi7q4J-YT3yr2msYO_HCZ6QACYQGE4Uqt4SMkZyHnSdxhqd8_zaAfR8cyMjY0FmAqveBm9nZu6nBWVYg03LwAeqTeji8dp41BQHyyrxCmKYzDhMW-m3_MvHoXDo7FsNCfPc70e2GpYRSgPCiL1e8Tbbgrr5wE4geGvyJ8MJz1-5P8Zapl2STUgbbn-bQRqf_p_F87DwLbjgn40PiSSbJcynxCsztj0OfqsMN9f6MgxnPeg0Vgkudc" alt="전준영이 낳은 대회 SEASON 1 공식 로고" class="h-10 w-10 object-contain shrink-0">
+        <img src="/public/images/jeonnatdae-season1.png" alt="전준영이 낳은 대회 SEASON 1 공식 로고" class="h-10 w-10 object-contain shrink-0">
         <div class="flex items-baseline gap-gutter-sm">
           <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tracking-tight">전낳대</span>
           <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">SEASON 1</span>
@@ -229,7 +230,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <!-- Right Emblem Showcase -->
             <div class="lg:col-span-5 flex justify-center">
               <div class="bg-surface-container-low border border-gold-rule rounded-md p-gutter-xl flex flex-col items-center gap-gutter-md w-full max-w-md">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrASaQSi7q4J-YT3yr2msYO_HCZ6QACYQGE4Uqt4SMkZyHnSdxhqd8_zaAfR8cyMjY0FmAqveBm9nZu6nBWVYg03LwAeqTeji8dp41BQHyyrxCmKYzDhMW-m3_MvHoXDo7FsNCfPc70e2GpYRSgPCiL1e8Tbbgrr5wE4geGvyJ8MJz1-5P8Zapl2STUgbbn-bQRqf_p_F87DwLbjgn40PiSSbJcynxCsztj0OfqsMN9f6MgxnPeg0Vgkudc" alt="전준영이 낳은 대회 SEASON 1 공식 엠블럼" class="w-64 sm:w-80 h-auto object-contain">
+                <img src="/public/images/jeonnatdae-season1.png" alt="전준영이 낳은 대회 SEASON 1 공식 엠블럼" class="w-64 sm:w-80 h-auto object-contain">
                 <div class="w-full border-t border-outline pt-gutter-md flex items-center justify-between text-on-surface-variant">
                   <span data-design-text-token="label-sm" class="font-label text-label-sm">공식 대회 엠블럼</span>
                   <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">전낳대 SEASON 1</span>
@@ -274,7 +275,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span class="material-symbols-outlined text-on-surface-variant text-title-md" aria-hidden="true">gavel</span>
             </div>
             <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">팀원 경매</h3>
-            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">선수 무작위 추첨 순서로 호명하며, 모든 팀장이 같은 포인트로 입찰합니다.</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">선수 무작위 추첨 순서로 호명하며, 팀장 티어에 따라 지급된 포인트로 입찰합니다.</p>
           </div>
           <a href="../auction/Auction.html" class="inline-flex items-center gap-gutter-xs text-primary font-label text-label-md hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
             <span data-design-text-token="label-md">경매장 체험하기</span>
@@ -301,7 +302,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span class="material-symbols-outlined text-on-surface-variant text-title-md" aria-hidden="true">sports_esports</span>
             </div>
             <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">모의 밴픽</h3>
-            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">블루·레드 진영별 10밴 10픽 토너먼트 드래프트를 미리 맞춰 봅니다.</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">하드·소프트 피어리스와 비공개 동시 밴을 체험합니다.</p>
           </div>
           <a href="../draft/Draft.html" class="inline-flex items-center gap-gutter-xs text-primary font-label text-label-md hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
             <span data-design-text-token="label-md">모의 밴픽 열기</span>
@@ -335,7 +336,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <li class="py-gutter-sm flex items-center justify-between gap-gutter-md">
               <div class="flex items-center gap-gutter-sm">
                 <span class="material-symbols-outlined text-blue-side-text text-title-md" aria-hidden="true">tune</span>
-                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">경매 방식(선수 무작위 추첨 · 팀장 균등 포인트) 체험판 구축</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">경매 방식(선수 무작위 추첨 · 팀장 티어별 포인트) 체험판 구축</span>
               </div>
               <span data-design-text-token="label-sm" class="font-label text-label-sm text-blue-side-text">체험 가능</span>
             </li>
@@ -367,7 +368,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               상세 경기 일정, 최종 참가 인원, 경매 세부 규정은 참가 의사를 모은 뒤 별도로 공지할 예정입니다.
             </p>
             <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant leading-relaxed text-pretty">
-              현재 사이트 내 4개 팀(1,000P), 참가자 목록, 경매·밴픽 화면은 대회 흐름을 미리 살펴보기 위한 <strong class="text-on-surface font-semibold">체험용 예시</strong>이며, 실제 로그인이나 온라인 실시간 동기화는 포함되지 않은 로컬 프로토타입입니다.
+              현재 사이트 내 4개 팀(티어별 2,000~2,500P), 참가자 목록, 경매·밴픽 화면은 대회 흐름을 미리 살펴보기 위한 <strong class="text-on-surface font-semibold">체험용 예시</strong>이며, 팀장·운영자 로그인과 서버 동기화를 지원하는 로컬 시제품입니다.
             </p>
           </div>
           <footer class="pt-gutter-sm border-t border-outline flex items-center justify-between gap-gutter-sm">
@@ -380,7 +381,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </article>
       </div>
     </section>
-  </main>
+  <section id="home-status" class="home-live stack" aria-label="실시간 팀 현황"></section>
+</main>
 
   <!-- Shared Broadcast Footer -->
   <footer class="border-t border-gold-rule bg-surface-container-low py-gutter-lg">
@@ -394,24 +396,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
   </footer>
 
-  <script>
-    (function () {
-      const btn = document.getElementById('mobile-menu-btn');
-      const nav = document.getElementById('mobile-nav');
-      if (btn && nav) {
-        btn.addEventListener('click', function () {
-          const isHidden = nav.hasAttribute('hidden');
-          if (isHidden) {
-            nav.removeAttribute('hidden');
-            btn.setAttribute('aria-expanded', 'true');
-          } else {
-            nav.setAttribute('hidden', '');
-            btn.setAttribute('aria-expanded', 'false');
-          }
-        });
-      }
-    })();
-  </script>
 
 
+
+<script type="module" src="/assets/app.js"></script>
 </body></html>

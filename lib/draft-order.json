@@ -1,0 +1,122 @@
+[
+  {
+    "side": "BLUE",
+    "type": "BAN",
+    "idx": 0,
+    "label": "밴 페이즈 1 · 블루 1밴"
+  },
+  {
+    "side": "RED",
+    "type": "BAN",
+    "idx": 0,
+    "label": "밴 페이즈 1 · 레드 1밴"
+  },
+  {
+    "side": "BLUE",
+    "type": "BAN",
+    "idx": 1,
+    "label": "밴 페이즈 1 · 블루 2밴"
+  },
+  {
+    "side": "RED",
+    "type": "BAN",
+    "idx": 1,
+    "label": "밴 페이즈 1 · 레드 2밴"
+  },
+  {
+    "side": "BLUE",
+    "type": "BAN",
+    "idx": 2,
+    "label": "밴 페이즈 1 · 블루 3밴"
+  },
+  {
+    "side": "RED",
+    "type": "BAN",
+    "idx": 2,
+    "label": "밴 페이즈 1 · 레드 3밴"
+  },
+  {
+    "side": "BLUE",
+    "type": "PICK",
+    "idx": 0,
+    "label": "픽 페이즈 1 · 블루 1픽"
+  },
+  {
+    "side": "RED",
+    "type": "PICK",
+    "idx": 0,
+    "label": "픽 페이즈 1 · 레드 1픽"
+  },
+  {
+    "side": "RED",
+    "type": "PICK",
+    "idx": 1,
+    "label": "픽 페이즈 1 · 레드 2픽"
+  },
+  {
+    "side": "BLUE",
+    "type": "PICK",
+    "idx": 1,
+    "label": "픽 페이즈 1 · 블루 2픽"
+  },
+  {
+    "side": "BLUE",
+    "type": "PICK",
+    "idx": 2,
+    "label": "픽 페이즈 1 · 블루 3픽"
+  },
+  {
+    "side": "RED",
+    "type": "PICK",
+    "idx": 2,
+    "label": "픽 페이즈 1 · 레드 3픽"
+  },
+  {
+    "side": "RED",
+    "type": "BAN",
+    "idx": 3,
+    "label": "밴 페이즈 2 · 레드 4밴"
+  },
+  {
+    "side": "BLUE",
+    "type": "BAN",
+    "idx": 3,
+    "label": "밴 페이즈 2 · 블루 4밴"
+  },
+  {
+    "side": "RED",
+    "type": "BAN",
+    "idx": 4,
+    "label": "밴 페이즈 2 · 레드 5밴"
+  },
+  {
+    "side": "BLUE",
+    "type": "BAN",
+    "idx": 4,
+    "label": "밴 페이즈 2 · 블루 5밴"
+  },
+  {
+    "side": "RED",
+    "type": "PICK",
+    "idx": 3,
+    "label": "픽 페이즈 2 · 레드 4픽"
+  },
+  {
+    "side": "BLUE",
+    "type": "PICK",
+    "idx": 3,
+    "label": "픽 페이즈 2 · 블루 4픽"
+  },
+  {
+    "side": "BLUE",
+    "type": "PICK",
+    "idx": 4,
+    "label": "픽 페이즈 2 · 블루 5픽"
+  },
+  {
+    "side": "RED",
+    "type": "PICK",
+    "idx": 4,
+    "label": "픽 페이즈 2 · 레드 5픽"
+  }
+]
