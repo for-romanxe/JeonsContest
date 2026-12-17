@@ -1,0 +1,171 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>참가자 정보 — 전낳대 SEASON 1</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#F4C542',
+        'on-primary': '#080D20',
+        'primary-container': '#3E2E00',
+        'on-primary-container': '#FFEFD0',
+        'trophy-gold': '#F4C542',
+        'gold-rule': '#765B00',
+        'blue-side': '#168BFF',
+        'on-blue-side': '#080D20',
+        'blue-side-container': '#003061',
+        'on-blue-side-container': '#D5E3FF',
+        'blue-side-text': '#75ADFF',
+        'red-side': '#F04445',
+        'on-red-side': '#080D20',
+        'red-side-container': '#68000B',
+        'on-red-side-container': '#FFDAD7',
+        'red-side-text': '#FF8982',
+        'surface': '#080D20',
+        'on-surface': '#FFF5D9',
+        'on-surface-variant': '#C1C5E0',
+        'surface-container-low': '#0D1428',
+        'surface-container': '#111A30',
+        'surface-container-high': '#1A2542',
+        'surface-container-highest': '#233052',
+        'outline': '#2B2F44',
+        'outline-variant': '#41465B',
+        'success': '#34D399',
+        'on-success': '#080D20',
+        'warning': '#FBBF24',
+        'on-warning': '#080D20',
+        'error': '#F04445',
+        'on-error': '#080D20',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Noto Sans KR"', 'sans-serif'],
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.02em', fontWeight: '900' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '900' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.015em', fontWeight: '800' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '800' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.01em', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.03em', fontWeight: '600' }],
+        'mono-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .arena-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(118, 91, 0, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(118, 91, 0, 0.08) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+    .spotlight-radial {
+      background: radial-gradient(circle at 70% 42%, rgba(22, 139, 255, 0.12) 0%, rgba(244, 197, 66, 0.07) 32%, rgba(8, 13, 32, 0) 68%);
+    }
+  </style>
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body data-page="participants">
+<header class="sticky top-0 z-40 bg-surface-container border-b border-gold-rule">
+    <div class="max-w-[1440px] mx-auto px-gutter-md lg:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+      <a href="../home/Home.html" class="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded">
+        <img src="/public/images/jeonnatdae-season1.png" alt="전준영이 낳은 대회 SEASON 1 공식 로고" class="h-10 w-10 object-contain shrink-0">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tracking-tight">전낳대</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">SEASON 1</span>
+        </div>
+      </a>
+
+      <nav aria-label="주요 메뉴" class="hidden md:flex items-center gap-gutter-xs h-full">
+        <a href="../home/Home.html" aria-current="page" class="h-full inline-flex items-center px-gutter-md border-b-2 border-primary text-primary font-label text-label-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <span data-design-text-token="label-lg">대회 홈</span>
+        </a>
+        <a href="../participants/Participants.html" class="h-full inline-flex items-center px-gutter-md border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition-colors duration-state-change font-label text-label-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <span data-design-text-token="label-lg">참가자</span>
+        </a>
+        <a href="../auction/Auction.html" class="h-full inline-flex items-center px-gutter-md border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition-colors duration-state-change font-label text-label-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <span data-design-text-token="label-lg">선수 경매</span>
+        </a>
+        <a href="../draft/Draft.html" class="h-full inline-flex items-center px-gutter-md border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition-colors duration-state-change font-label text-label-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <span data-design-text-token="label-lg">모의 밴픽</span>
+        </a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm">
+        <span data-design-text-token="label-sm" class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-high border border-outline-variant text-on-surface-variant font-label text-label-sm">
+          주최 전준영 · 체험용 초안
+        </span>
+        <button id="mobile-menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="메뉴 열기" class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-high border border-outline-variant text-on-surface hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <nav id="mobile-nav" aria-label="모바일 메뉴" hidden class="md:hidden bg-surface-container-low border-t border-outline px-gutter-md py-gutter-sm">
+      <div class="flex flex-col gap-gutter-xs">
+        <a href="../home/Home.html" aria-current="page" class="px-gutter-md py-gutter-sm rounded bg-surface-container-high text-primary font-label text-label-lg">대회 홈</a>
+        <a href="../participants/Participants.html" class="px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">참가자</a>
+        <a href="../auction/Auction.html" class="px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">선수 경매</a>
+        <a href="../draft/Draft.html" class="px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">모의 밴픽</a>
+      </div>
+    </nav>
+  </header>
+<main id="app" class="shell"><p class="muted">대회 정보를 불러오는 중입니다.</p></main>
+<footer class="page-footer"><span>전낳대 · 전준영이 낳은 대회 SEASON 1</span><span>체험용 예시 · 일정 미정 · 라이엇 게임즈의 공식 대회가 아닙니다.</span></footer>
+<script type="module" src="/assets/app.js"></script>
+</body></html>
