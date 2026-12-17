@@ -66,3 +66,5 @@ Node 내장 테스트로 경매 시간·포인트·중복 포지션·스왑 마�
 ## 디자인과 자료
 
 사용자가 제공한 로고 원본은 `public/images/jeonnatdae-season1.png`에 보관한다. 챔피언 이름과 이미지는 [Riot Data Dragon](https://developer.riotgames.com/docs/lol#data-dragon)의 `16.24.1` 한국어 자료를 사용한다. 이 사이트는 라이엇 게임즈의 공식 대회나 공식 서비스가 아니다.
+
+대회 홈 상단은 [소환사의 협곡 전경 이미지](https://cdn.vox-cdn.com/uploads/chorus_asset/file/7164879/Big%20League%20Map.jpg)를 배경으로 사용한다. 이미지 제공 경로는 Vox CDN이며 원작 게임은 Riot Games의 League of Legends다.

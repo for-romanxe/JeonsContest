@@ -107,14 +107,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <style>
     .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
     [hidden] { display: none !important; }
+    /* Summoner's Rift overview. Source attribution is recorded in README.md. */
     .arena-grid-bg {
-      background-image:
-        linear-gradient(to right, rgba(118, 91, 0, 0.08) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(118, 91, 0, 0.08) 1px, transparent 1px);
-      background-size: 64px 64px;
+      background-color: #0b1c24;
+      background-image: url("https://cdn.vox-cdn.com/uploads/chorus_asset/file/7164879/Big%20League%20Map.jpg");
+      background-size: cover;
+      background-position: center 52%;
+      background-repeat: no-repeat;
     }
     .spotlight-radial {
-      background: radial-gradient(circle at 70% 42%, rgba(22, 139, 255, 0.12) 0%, rgba(244, 197, 66, 0.07) 32%, rgba(8, 13, 32, 0) 68%);
+      background: linear-gradient(90deg, rgba(8, 13, 32, 0.93) 0%, rgba(8, 13, 32, 0.78) 42%, rgba(8, 13, 32, 0.38) 100%);
+    }
+    @media (max-width: 760px) {
+      .arena-grid-bg { background-position: center; }
+      .spotlight-radial { background: rgba(8, 13, 32, 0.78); }
     }
   </style>
 <link rel="stylesheet" href="/assets/site.css">
