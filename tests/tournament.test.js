@@ -150,7 +150,7 @@ test('일정과 결과를 검증하고 선수별 딜량·골드를 저장한다'
   const s=createState(), event={title:'예시 스크림',kind:'스크림',start:'2026-12-20T20:00:00+09:00',teamA:'team-0',teamB:'team-1',bestOf:3};
   assert.throws(()=>action(s,'save-event',event,{role:'viewer'}),/운영자/);
   action(s,'save-event',event);
-  const p={eventId:s.events[0].id,scoreA:2,scoreB:1,stats:s.players.filter(x=>['team-0','team-1'].includes(x.teamId)).map(x=>({playerId:x.id,damage:25000,gold:15000}))};
+  const p={eventId:s.events.at(-1).id,scoreA:2,scoreB:1,stats:s.players.filter(x=>['team-0','team-1'].includes(x.teamId)).map(x=>({playerId:x.id,damage:25000,gold:15000}))};
   assert.throws(()=>action(s,'save-result',{...p,scoreB:2}),/스코어/);
   assert.throws(()=>action(s,'save-result',{...p,stats:[]}),/모든 선수/);
   action(s,'save-result',p);assert.equal(s.results[0].stats[0].damage,25000);
@@ -180,4 +180,15 @@ test('상위 입찰이 들어오면 직전 팀의 포인트를 다시 사용할 
   const released = publicState(s).teams.find(t => t.id === first.id);
   assert.equal(released.reservedPoints, 0);
   assert.equal(released.availablePoints, first.initialPoints);
+});
+
+test('모의 결승은 10인 통계와 우승·준우승 예시 이력을 제공한다', () => {
+  const s = createState(), result = s.results.find(r => r.demo);
+  assert.equal(result.scoreA, 3);
+  assert.equal(result.scoreB, 1);
+  assert.equal(result.stats.length, 10);
+  assert.equal(new Set(result.stats.map(x => x.playerId)).size, 10);
+  assert.deepEqual(s.players[0].honors, [{ season: 0, placement: 'winner' }]);
+  assert.deepEqual(s.players[1].honors, [{ season: 0, placement: 'runner-up' }]);
+  assert.equal(s.players.filter(p => p.teamId).length, 4);
 });

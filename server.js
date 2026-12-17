@@ -1,3 +1,4 @@
+import { addDemoRecords } from './lib/demo.js';
 import http from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -21,6 +22,7 @@ export function createApp({ dataDir = path.join(root, '.data'), adminPin, initia
   mkdirSync(dataDir, { recursive: true, mode: 0o700 });
   const stateFile = path.join(dataDir, 'tournament.json'), authFile = path.join(dataDir, 'auth.json');
   let state = initialState || readJson(stateFile) || createState();
+  if (addDemoRecords(state)) { state.version++; atomicJson(stateFile, state); }
   let auth = readJson(authFile) || { admin: null, captains: {} };
   auth.players ??= {};
   if (adminPin) {
