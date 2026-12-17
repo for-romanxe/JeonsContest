@@ -7,9 +7,9 @@ import { createApp } from '../server.js';
 import { champions } from '../lib/tournament.js';
 
 const pin = '836291';
-async function fixture(t) {
+async function fixture(t, clock) {
   const dir = mkdtempSync(path.join(tmpdir(),'jeonscontest-test-'));
-  const server = createApp({ dataDir:dir,adminPin:pin });
+  const server = createApp({ dataDir:dir,adminPin:pin, clock });
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   t.after(async()=>{await new Promise(resolve=>server.close(resolve));rmSync(dir,{recursive:true,force:true});});
   const base='http://127.0.0.1:'+server.address().port;
@@ -71,8 +71,9 @@ test('교차 출처 요청을 거부하고 PIN 변경 시 기존 팀장 세션�
   assert.equal((await call('/api/login',{role:'captain',teamId:'team-0',pin:'123456'})).status,401);
 });
 
-test('동일 금액 동시 입찰은 하나만 접수하고 대회 데이터를 디스크에 저장한다', async t=>{
-  const {call,adminCookie,dir}=await fixture(t);
+test('동률이면 호명된 선수만 선택하고 낙찰 팀만 차감한다', async t=>{
+  let now = Date.now();
+  const {call,adminCookie,dir}=await fixture(t, () => now);
   await call('/api/action',{type:'publish-order'},adminCookie);
   const published=(await call('/api/state')).value;
   const playerId=published.auction.order[0],position=published.players.find(p=>p.id===playerId).position;
@@ -84,14 +85,42 @@ test('동일 금액 동시 입찰은 하나만 접수하고 대회 데이터를 
   }
   await call('/api/action',{type:'start-auction'},adminCookie);
   const responses=await Promise.all(cookies.map(cookie=>call('/api/action',{type:'bid',payload:{playerId,amount:50}},cookie)));
-  assert.deepEqual(responses.map(r=>r.status).sort(),[200,409]);
+  assert.deepEqual(responses.map(r=>r.status).sort(),[200,200]);
   const s=(await call('/api/state')).value;
   assert.equal(s.auction.amount,50);
-  assert.equal(s.auction.history.length,1);
+  assert.equal(s.auction.history.length,2);
   assert.equal((await call('/api/action',{type:'bid',payload:{playerId:'stale-player',amount:100}},cookies[0])).status,409);
   const { readFileSync }=await import('node:fs');
   const stored=JSON.parse(readFileSync(path.join(dir,'tournament.json'),'utf8'));
-  assert.equal(stored.auction.leader,s.auction.leader);
+  assert.deepEqual(stored.auction.leaders,s.auction.leaders);
   assert.equal(stored.auction.deadline,s.auction.deadline);
   assert.equal(stored.viewer,undefined);
+  assert.equal(s.teams.find(t => t.id === teams[0].id).reservedPoints, 50);
+  assert.equal(s.teams.find(t => t.id === teams[1].id).reservedPoints, 50);
+
+  const otherPlayerId = published.auction.order[1];
+  for (const id of [playerId, otherPlayerId]) {
+    assert.equal((await call('/api/player-pin', { playerId: id, pin: '654321' }, adminCookie)).status, 200);
+  }
+  const playerCookie = (await call('/api/login', { role: 'player', playerId, pin: '654321' })).cookie;
+  const otherCookie = (await call('/api/login', { role: 'player', playerId: otherPlayerId, pin: '654321' })).cookie;
+  now = s.auction.deadline + 30000;
+  const waiting = (await call('/api/state')).value;
+  assert.equal(waiting.auction.status, 'choosing');
+  assert.equal(waiting.auction.index, 0);
+  const choose = teamId => ({ type: 'choose-auction-team', payload: { playerId, teamId } });
+  for (const cookie of ['', adminCookie, cookies[0], otherCookie]) {
+    assert.equal((await call('/api/action', choose(teams[1].id), cookie)).status, 403);
+  }
+  const outsideTeam = published.teams.find(t => !teams.some(candidate => candidate.id === t.id));
+  assert.equal((await call('/api/action', choose(outsideTeam.id), playerCookie)).status, 400);
+  const award = await call('/api/action', choose(teams[1].id), playerCookie);
+  assert.equal(award.status, 200);
+  assert.equal(award.value.players.find(p => p.id === playerId).teamId, teams[1].id);
+  assert.equal(award.value.auction.index, 1);
+  const loser = award.value.teams.find(t => t.id === teams[0].id);
+  const winner = award.value.teams.find(t => t.id === teams[1].id);
+  assert.equal(loser.availablePoints, loser.initialPoints);
+  assert.equal(winner.availablePoints, winner.initialPoints - 50);
+  assert.equal((await call('/api/action', choose(teams[0].id), playerCookie)).status, 409);
 });

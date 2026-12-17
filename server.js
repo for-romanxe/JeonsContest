@@ -22,6 +22,7 @@ export function createApp({ dataDir = path.join(root, '.data'), adminPin, initia
   const stateFile = path.join(dataDir, 'tournament.json'), authFile = path.join(dataDir, 'auth.json');
   let state = initialState || readJson(stateFile) || createState();
   let auth = readJson(authFile) || { admin: null, captains: {} };
+  auth.players ??= {};
   if (adminPin) {
     ensure(/^\d{6,12}$/.test(adminPin), '운영자 PIN은 숫자 6~12자리여야 합니다.');
     auth.admin = hashPin(adminPin);
@@ -70,10 +71,11 @@ export function createApp({ dataDir = path.join(root, '.data'), adminPin, initia
           if (now - bucket.start > 60000) { bucket.count = 0; bucket.start = now; }
           bucket.count++; attempts.set(key, bucket);
           ensure(bucket.count <= 10, '로그인 시도가 많습니다. 1분 뒤 다시 시도하세요.', 429);
-          ensure(['admin', 'captain'].includes(p.role), '로그인 구분을 선택하세요.');
-          const record = p.role === 'admin' ? auth.admin : auth.captains[p.teamId];
-          ensure(validPin(p.pin, record), 'PIN이 올바르지 않거나 팀장 PIN이 아직 설정되지 않았습니다.', 401);
-          const viewer = p.role === 'admin' ? { role: 'admin' } : { role: 'captain', teamId: p.teamId };
+          ensure(['admin', 'captain', 'player'].includes(p.role), '로그인 구분을 선택하세요.');
+          const record = p.role === 'admin' ? auth.admin : p.role === 'captain' ? auth.captains[p.teamId] : auth.players[p.playerId];
+          ensure(validPin(p.pin, record), 'PIN이 올바르지 않거나 PIN이 아직 설정되지 않았습니다.', 401);
+          const viewer = p.role === 'admin' ? { role: 'admin' } : p.role === 'captain'
+            ? { role: 'captain', teamId: p.teamId } : { role: 'player', playerId: p.playerId };
           const token = randomBytes(32).toString('hex');
           sessions.set(token, { actor: viewer, expires: now + 12 * 60 * 60 * 1000 });
           return json(res, 200, { ok: true }, { 'Set-Cookie': 'jeons_session=' + token + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200' });
@@ -89,6 +91,15 @@ export function createApp({ dataDir = path.join(root, '.data'), adminPin, initia
           auth.captains[p.teamId] = hashPin(p.pin);
           for (const [token, entry] of sessions) if (entry.actor.teamId === p.teamId) sessions.delete(token);
           atomicJson(authFile, auth); return json(res, 200, { ok: true });
+        }
+        if (url.pathname === '/api/player-pin') {
+          ensure(actor.role === 'admin', '운영자만 선수 PIN을 설정할 수 있습니다.', 403);
+          ensure(state.players.some(player => player.id === p.playerId && player.kind === 'player' && player.approved)
+            && typeof p.pin === 'string' && /^[0-9]{6,12}$/.test(p.pin), '승인된 선수와 숫자 6~12자리 PIN을 입력하세요.');
+          auth.players[p.playerId] = hashPin(p.pin);
+          for (const [token, entry] of sessions) if (entry.actor.playerId === p.playerId) sessions.delete(token);
+          atomicJson(authFile, auth);
+          return json(res, 200, { ok: true });
         }
         if (url.pathname === '/api/action') {
           if (p.type === 'redraft') {

@@ -46,7 +46,7 @@ test('순서는 한 번만 추첨하고 공개 후 참가 변경을 막는다', 
   assert.throws(()=>action(s,'register',{}),/호명 순서 공개/);
   assert.throws(()=>action(createState(),'publish-order',{},captain('team-0')),/운영자/);
 });
-test('50P 단위, 동일 금액 선착순, 포지션 중복, 보유 포인트를 검증한다', () => {
+test('50P 단위, 같은 팀의 중복 입찰, 포지션 중복, 보유 포인트를 검증한다', () => {
   const s=running(), team=buyer(s);
   assert.throws(()=>action(s,'bid',{amount:60},captain(team.id)),/50P/);
   assert.throws(()=>action(s,'bid',{amount:team.points+50},captain(team.id)),/보유 포인트/);
@@ -55,8 +55,8 @@ test('50P 단위, 동일 금액 선착순, 포지션 중복, 보유 포인트를
   if(duplicate)assert.throws(()=>action(s,'bid',{amount:50},captain(duplicate.id)),/이미 확보한/);
   action(s,'bid',{amount:50},captain(team.id),at+1000);
   assert.equal(s.auction.deadline,at+11000);
-  assert.throws(()=>action(s,'bid',{amount:50},captain('team-3'),at+2000),/먼저 접수/);
-  assert.equal(s.auction.leader,team.id);
+  assert.throws(()=>action(s,'bid',{amount:50},captain(team.id),at+2000),/이미 이 금액/);
+  assert.deepEqual(s.auction.leaders,[team.id]);
   assert.throws(()=>action(s,'bid',{amount:100},{role:'viewer'},at+3000),/팀장만/);
 });
 test('재입찰 시 10초를 재설정하고 자동 낙찰한다', () => {
@@ -168,4 +168,16 @@ test('낡은 밴픽 단계의 요청을 거부하고 BO5는 3승에서 종료한
     assert.equal(s.series.completed,i===2);
   }
   assert.equal(s.series.games.length,3);
+});
+
+test('상위 입찰이 들어오면 직전 팀의 포인트를 다시 사용할 수 있다', () => {
+  const s = running(), first = buyer(s);
+  const player = s.players.find(p => p.id === s.auction.order[0]);
+  const second = s.teams.find(t => t.id !== first.id && !s.players.some(p => p.teamId === t.id && p.position === player.position));
+  action(s, 'bid', { amount: 50 }, captain(first.id), at + 1000);
+  assert.equal(publicState(s).teams.find(t => t.id === first.id).reservedPoints, 50);
+  action(s, 'bid', { amount: 100 }, captain(second.id), at + 2000);
+  const released = publicState(s).teams.find(t => t.id === first.id);
+  assert.equal(released.reservedPoints, 0);
+  assert.equal(released.availablePoints, first.initialPoints);
 });
