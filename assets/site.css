@@ -53,6 +53,8 @@ html{scroll-padding-top:150px}button,input,select{scroll-margin-top:150px}.champ
 .tier-emblem{width:96px;height:96px;object-fit:contain;flex-shrink:0}
 .participant-rank{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .participant-rank .tier-emblem{width:44px;height:44px}
+.calendar button.calendar-event{width:100%;text-align:left;color:var(--ink);cursor:pointer}
+.calendar button.calendar-event:hover,.calendar button.calendar-event:focus-visible{border-left-color:var(--ink);background:#263553}
 .header-contact{color:var(--muted);white-space:normal;font-size:12px;text-align:center;flex:1}
 .header-contact a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
 @media (min-width:1024px){
