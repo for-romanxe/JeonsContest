@@ -60,7 +60,16 @@ export function createApp({ dataDir = path.join(root, '.data'), adminPin, initia
       if (tick(state, clock())) save();
       const actor = session(req);
       if (url.pathname.startsWith('/api/')) {
-        if (req.method === 'GET' && url.pathname === '/api/state') return json(res, 200, publicState(state, actor, clock()));
+        if (req.method === 'GET' && url.pathname === '/api/state') {
+          const view = publicState(state, actor, clock());
+          view.organizer = { instagram: process.env.ORGANIZER_INSTAGRAM || 'https://www.instagram.com/im_jjun_0/', phone: process.env.ORGANIZER_PHONE || '010-2293-7022' };
+          if (actor.role === 'viewer') {
+            view.auction = { status: view.auction.status, swapDeadline: view.auction.swapDeadline };
+            view.teams.forEach(team => { delete team.points; delete team.initialPoints; delete team.reservedPoints; delete team.availablePoints; });
+            view.players.forEach(player => { delete player.price; });
+          }
+          return json(res, 200, view);
+        }
         ensure(req.method === 'POST', '지원하지 않는 요청입니다.', 405);
         if (req.headers.origin) {
           const origin = new URL(req.headers.origin);
@@ -115,6 +124,10 @@ export function createApp({ dataDir = path.join(root, '.data'), adminPin, initia
         return json(res, 404, { error: 'API를 찾을 수 없습니다.' });
       }
       ensure(req.method === 'GET' || req.method === 'HEAD', '지원하지 않는 요청입니다.', 405);
+      if (url.pathname === '/auction/Auction.html' && actor.role === 'viewer') {
+        res.writeHead(302, { Location: '/home/Home.html' });
+        return res.end();
+      }
       const pathname = url.pathname === '/' ? '/home/Home.html' : decodeURIComponent(url.pathname);
       ensure(!pathname.split('/').some(segment => segment.startsWith('.')), '페이지를 찾을 수 없습니다.', 404);
       const allowed = /^\/(home|participants|auction|draft|teams|schedule|results|assets|public\/images)\/[a-zA-Z0-9_.\/-]+$/.test(pathname) || pathname === '/docs/SPEC.md';

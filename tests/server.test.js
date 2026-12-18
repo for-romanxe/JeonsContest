@@ -75,7 +75,7 @@ test('동률이면 호명된 선수만 선택하고 낙찰 팀만 차감한다',
   let now = Date.now();
   const {call,adminCookie,dir}=await fixture(t, () => now);
   await call('/api/action',{type:'publish-order'},adminCookie);
-  const published=(await call('/api/state')).value;
+  const published=(await call('/api/state',undefined,adminCookie)).value;
   const playerId=published.auction.order[0],position=published.players.find(p=>p.id===playerId).position;
   const teams=published.teams.filter(team=>!published.players.some(p=>p.teamId===team.id&&p.position===position)).slice(0,2);
   const cookies=[];
@@ -86,7 +86,7 @@ test('동률이면 호명된 선수만 선택하고 낙찰 팀만 차감한다',
   await call('/api/action',{type:'start-auction'},adminCookie);
   const responses=await Promise.all(cookies.map(cookie=>call('/api/action',{type:'bid',payload:{playerId,amount:50}},cookie)));
   assert.deepEqual(responses.map(r=>r.status).sort(),[200,200]);
-  const s=(await call('/api/state')).value;
+  const s=(await call('/api/state',undefined,adminCookie)).value;
   assert.equal(s.auction.amount,50);
   assert.equal(s.auction.history.length,2);
   assert.equal((await call('/api/action',{type:'bid',payload:{playerId:'stale-player',amount:100}},cookies[0])).status,409);
@@ -105,7 +105,7 @@ test('동률이면 호명된 선수만 선택하고 낙찰 팀만 차감한다',
   const playerCookie = (await call('/api/login', { role: 'player', playerId, pin: '654321' })).cookie;
   const otherCookie = (await call('/api/login', { role: 'player', playerId: otherPlayerId, pin: '654321' })).cookie;
   now = s.auction.deadline + 30000;
-  const waiting = (await call('/api/state')).value;
+  const waiting = (await call('/api/state',undefined,adminCookie)).value;
   assert.equal(waiting.auction.status, 'choosing');
   assert.equal(waiting.auction.index, 0);
   const choose = teamId => ({ type: 'choose-auction-team', payload: { playerId, teamId } });
@@ -123,4 +123,18 @@ test('동률이면 호명된 선수만 선택하고 낙찰 팀만 차감한다',
   assert.equal(loser.availablePoints, loser.initialPoints);
   assert.equal(winner.availablePoints, winner.initialPoints - 50);
   assert.equal((await call('/api/action', choose(teams[0].id), playerCookie)).status, 409);
+});
+
+test('관전자에게 경매 데이터가 노출되지 않고 운영자만 참가자 정보를 수정한다', async t => {
+  const { call, adminCookie } = await fixture(t);
+  const spectator = (await call('/api/state')).value;
+  assert.equal(spectator.auction.order, undefined);
+  assert.equal(spectator.teams[0].points, undefined);
+  const update = { type: 'update-player-info', payload: { playerId: 'captain-0', name: '정연성', wins: 42, losses: 31 } };
+  assert.equal((await call('/api/action', update)).status, 403);
+  const saved = await call('/api/action', update, adminCookie);
+  assert.equal(saved.status, 200);
+  assert.equal(saved.value.players[0].name, '정연성');
+  assert.equal(saved.value.players[0].wins, 42);
+  assert.equal((await call('/api/action', { ...update, payload: { ...update.payload, losses: -1 } }, adminCookie)).status, 400);
 });

@@ -33,3 +33,5 @@ html{scroll-padding-top:150px}button,input,select{scroll-margin-top:150px}.champ
 @media (max-width: 639px) {
   .flow-step { min-height: 240px; background-position: center 35%; }
 }
+
+.tier-emblem{width:96px;height:96px;object-fit:contain;flex-shrink:0}

@@ -1,6 +1,6 @@
 # 전낳대 SEASON 1
 
-전준영이 개최하는 지인 롤 대회를 위한 웹사이트 시제품이다. Google Stitch의 남색·골드 초안을 바탕으로 참가 신청, 선수 경매, 팀 명단과 라인 스왑, 모의 밴픽, 일정 달력, 경기 결과를 연결했다.
+전준영이 개최하는 지인 롤 대회를 위한 웹사이트 시제품이다. Google Stitch의 남색·골드 초안을 바탕으로 참가자 정보, 선수 경매, 팀 명단과 라인 스왑, 모의 밴픽, 일정 달력, 경기 결과를 연결했다.
 
 - [기능 및 운영 규칙](docs/SPEC.md)
 - [Stitch 디자인 원본](https://stitch.google.com/projects/6082294866900929957)
@@ -31,14 +31,14 @@ cat .data/operator-pin.txt
 
 운영자 세션에서도 리밴픽 실행 시 PIN을 다시 입력해야 한다. 일반 관전자는 밴픽·입찰·일정 관리 기능을 조작할 수 없다.
 
-최고가가 동률이면 운영자가 경매 화면의 **선수 PIN 관리**에서 설정한 PIN으로 호명된 선수가 로그인해 팀을 선택한다. 경매 화면에서 팀별 잔여·입찰 중·사용 가능 포인트를 누구나 볼 수 있다. 낙찰된 팀만 차감한다.
+최고가가 동률이면 운영자가 경매 화면의 **선수 PIN 관리**에서 설정한 PIN으로 호명된 선수가 로그인해 팀을 선택한다. 경매 화면에서 권한이 있는 팀장·선수·운영자는 팀별 잔여·입찰 중·사용 가능 포인트를 볼 수 있다. 낙찰된 팀만 차감한다.
 
 ## 페이지
 
 | 경로 | 기능 |
 | --- | --- |
 | `home/Home.html` | 대회 안내, 운영 규칙, 팀 현황, 팀장 PIN 관리 |
-| `participants/Participants.html` | 참가 신청, 포지션 검색, 운영자 승인, 티어별 포인트 표 |
+| `participants/Participants.html` | 참가자 검색, 운영자 정보 수정, 티어별 포인트 표 |
 | `auction/Auction.html` | 랜덤 순서 사전 공개, 50P 입찰, 자동 낙찰·유찰, 예산·기록 |
 | `teams/Teams.html` | 영입 결과, 20분 라인 스왑, 최종 포지션 고정, 진영 우선권 |
 | `draft/Draft.html` | 비공개 동시 밴, 하드·소프트 피어리스, BO3·BO5, PIN 리밴픽 |
@@ -68,3 +68,5 @@ Node 내장 테스트로 경매 시간·포인트·중복 포지션·스왑 마�
 사용자가 제공한 로고 원본은 `public/images/jeonnatdae-season1.png`에 보관한다. 챔피언 이름과 이미지는 [Riot Data Dragon](https://developer.riotgames.com/docs/lol#data-dragon)의 `16.24.1` 한국어 자료를 사용한다. 이 사이트는 라이엇 게임즈의 공식 대회나 공식 서비스가 아니다.
 
 대회 홈 상단은 [소환사의 협곡 전경 이미지](https://cdn.vox-cdn.com/uploads/chorus_asset/file/7164879/Big%20League%20Map.jpg)를 배경으로 사용한다. 이미지 제공 경로는 Vox CDN이며 원작 게임은 Riot Games의 League of Legends다.
+
+참가 신청은 별도의 Google Forms로 진행한다. 운영자는 참가자 정보 화면에서 이름과 시즌 승패를 입력할 수 있으며 Riot 전적 자동 연동은 별도 구축이 필요하다. 주최자 연락처는 기본값으로 표시되며 `ORGANIZER_INSTAGRAM`, `ORGANIZER_PHONE` 환경변수로 변경할 수 있다.

@@ -1,7 +1,7 @@
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 const pos = { TOP: '탑', JGL: '정글', MID: '미드', ADC: '원딜', SUP: '서포터' };
-const routes = [['home', 'Home', '대회 홈'], ['participants', 'Participants', '참가자'], ['auction', 'Auction', '선수 경매'], ['teams', 'Teams', '팀 정보'], ['draft', 'Draft', '모의 밴픽'], ['schedule', 'Schedule', '일정 달력'], ['results', 'Results', '경기 결과']];
+const routes = [['home', 'Home', '대회 홈'], ['participants', 'Participants', '참가자'], ['teams', 'Teams', '팀 정보'], ['draft', 'Draft', '모의 밴픽'], ['schedule', 'Schedule', '일정 달력'], ['results', 'Results', '경기 결과']];
 const page = document.body.dataset.page;
 const ui = { search: '', position: '', championSearch: '', championPosition: 'all', selected: null, privateBans: { BLUE: [], RED: [] }, adminSide: 'BLUE', month: new Date().getMonth(), year: new Date().getFullYear(), bid: null };
 let state, champions = [], offset = 0, refreshing = false;
@@ -44,8 +44,14 @@ function identity() {
   return isAdmin() ? '운영자' : state.viewer.role === 'captain' ? teamName(state.viewer.teamId) + ' 팀장' : '관전자';
 }
 function header() {
-  const markup = `<div class="topbar"><a class="wordmark" href="/home/Home.html"><img src="/public/images/jeonnatdae-season1.png" alt="전낳대 시즌 1 로고"><span>전낳대 <small>SEASON 1</small></span></a><nav class="nav-links" aria-label="주요 메뉴">${routes.map(([dir, file, label]) => `<a href="/${dir}/${file}.html" ${dir === page ? 'aria-current="page"' : ''}>${label}</a>`).join('')}</nav><div class="session"><span>${esc(identity())}</span>${btn(state.viewer.role === 'viewer' ? '대회 로그인' : '로그아웃', state.viewer.role === 'viewer' ? 'open-login' : 'logout')}</div></div>`;
+  const visibleRoutes = state.viewer.role === 'viewer' ? routes : [...routes.slice(0, 2), ['auction', 'Auction', '선수 경매'], ...routes.slice(2)];
+  const markup = `<div class="topbar"><a class="wordmark" href="/home/Home.html"><img src="/public/images/jeonnatdae-season1.png" alt="전낳대 시즌 1 로고"><span>전낳대 <small>SEASON 1</small></span></a><nav class="nav-links" aria-label="주요 메뉴">${visibleRoutes.map(([dir, file, label]) => `<a href="/${dir}/${file}.html" ${dir === page ? 'aria-current="page"' : ''}>${label}</a>`).join('')}</nav><div class="session"><span>${esc(identity())}</span>${btn(state.viewer.role === 'viewer' ? '대회 로그인' : '로그아웃', state.viewer.role === 'viewer' ? 'open-login' : 'logout')}</div></div>`;
+  document.querySelectorAll('[data-auction-link]').forEach(link => { link.hidden = state.viewer.role === 'viewer'; });
   $('header').className = 'site-header'; $('header').innerHTML = markup;
+}
+function tierEmblem(tier) {
+  const tierName = Object.entries({'마스터':'master','다이아몬드':'diamond','에메랄드':'emerald','플래티넘':'platinum','골드':'gold','실버':'silver'}).find(([name]) => tier?.startsWith(name))?.[1];
+  return tierName ? `<img class="tier-emblem" src="https://raw.communitydragon.org/15.12/plugins/rcp-fe-lol-static-assets/global/default/ranked-emblem/emblem-${tierName}.png" alt="${esc(tier)} 티어">` : '';
 }
 function playerLabel(person) {
   if (!person) return '빈 슬롯';
@@ -53,17 +59,19 @@ function playerLabel(person) {
     Number.isInteger(honor.season) && honor.season >= 0
     && ['winner', 'runner-up'].includes(honor.placement));
   const previousWinner = honors.some(honor => honor.season === (state.season ?? 1) - 1 && honor.placement === 'winner');
-  return `<span class="player-label"><span>${esc(person.nickname)}${previousWinner ? ' <span class="champion-star" aria-label="전 시즌 우승자">★</span>' : ''}</span>
+  return `<span class="player-label"><span>${esc((person.name ? person.name + '/' : '') + person.nickname)}${previousWinner ? ' <span class="champion-star" aria-label="전 시즌 우승자">★</span>' : ''}</span>
     ${honors.map(honor => `<small class="season-honor">${honor.season}시즌 ${honor.placement === 'winner' ? '우승' : '준우승'}</small>`).join('')}</span>`;
 }
 function teamCards() {
-  return `<div class="team-grid">${state.teams.map(t => panel(esc(t.name), `<div class="row between"><span class="muted">초기 ${t.initialPoints.toLocaleString()}P</span><strong class="gold number">잔여 ${t.points.toLocaleString()}P</strong></div>${page === 'auction' ? `<p class="muted">입찰 중 ${t.reservedPoints.toLocaleString()}P · 사용 가능 ${t.availablePoints.toLocaleString()}P</p>` : ''}<p class="muted">${members(t.id).length}/5명 · 팀장 ${esc(player(t.captainId)?.tier)}</p><ul class="roster">${Object.keys(pos).map(position => {
+  const showPoints = state.viewer.role !== 'viewer';
+  return `<div class="team-grid">${state.teams.map(t => panel(esc(t.name), `${showPoints ? `<div class="row between"><span class="muted">초기 ${t.initialPoints.toLocaleString()}P</span><strong class="gold number">잔여 ${t.points.toLocaleString()}P</strong></div>` : ''}${showPoints && page === 'auction' ? `<p class="muted">입찰 중 ${t.reservedPoints.toLocaleString()}P · 사용 가능 ${t.availablePoints.toLocaleString()}P</p>` : ''}<p class="muted">${members(t.id).length}/5명 · 팀장 ${esc(player(t.captainId)?.tier)}</p><ul class="roster">${Object.keys(pos).map(position => {
     const p = members(t.id).find(m => m.position === position);
-    return `<li><span class="pos">${position}</span><span>${playerLabel(p)}</span><span class="muted">${p ? p.kind === 'captain' ? '팀장' : p.price + 'P' : '—'}</span></li>`;
+    return `<li><span class="pos">${position}</span><span>${playerLabel(p)}</span><span class="muted">${p ? p.kind === 'captain' ? '팀장' : showPoints ? p.price + 'P' : '선수' : '—'}</span></li>`;
   }).join('')}</ul>`)).join('')}</div>`;
 }
 function priorityText() {
   const p = state.priority;
+  if (state.viewer.role === 'viewer') return '진영 선택 우선권은 경매 종료 후 확인할 수 있습니다.';
   if (p.status === 'pending') return '경매 종료 후 잔여 포인트가 가장 많은 팀에 예선·본선 진영 선택 우선권이 부여됩니다.';
   if (p.status === 'tie') return '잔여 포인트 공동 1위: ' + p.teamIds.map(teamName).join(', ') + ' — 동률 규칙이 미정이므로 우선권을 자동 배정하지 않습니다.';
   return teamName(p.teamIds[0]) + ' — 잔여 포인트 1위 · 예선·본선 진영 선택 우선권';
@@ -72,14 +80,16 @@ function renderHome() {
   $('#home-status').innerHTML = `<div class="notice"><strong>체험용 예시 · 일정 미정 · 모집 인원 미정</strong><br>팀장 티어에 따라 2,000~2,500P 지급 · 50P 단위 입찰 · 20초 최초 대기 / 추가 입찰 10초 · 경매 종료 후 20분 라인 스왑</div><div class="actions" style="margin:18px 0">${btn('운영 규칙 보기', 'open-rules')}${isAdmin() ? btn('팀장 PIN 관리', 'open-pins') : ''}<a class="btn" href="/teams/Teams.html">팀 명단 확인</a><a class="btn" href="/schedule/Schedule.html">일정 달력</a><a class="btn" href="/results/Results.html">경기 결과</a></div>${teamCards()}`;
 }
 function renderParticipants() {
-  const list = state.players.filter(p => p.nickname.toLowerCase().includes(ui.search.toLowerCase()) && (!ui.position || p.position === ui.position));
-  $('#app').innerHTML = heading('참가자 정보', '팀장 지원 시 티어별 경매 포인트를 지급합니다. 예시 참가자 20명으로 대회 흐름을 체험하세요.', btn('참가 신청', 'open-register', state.auction.status !== 'setup', true)) +
+  const list = state.players.filter(p => ((p.name || '').toLowerCase().includes(ui.search.toLowerCase()) || p.nickname.toLowerCase().includes(ui.search.toLowerCase()) ) && (!ui.position || p.position === ui.position));
+  $('#app').innerHTML = heading('참가자 정보', '팀장 지원 시 티어별 경매 포인트를 지급합니다. 예시 참가자 20명으로 대회 흐름을 체험하세요.') +
     `<section class="panel stack"><div class="row">${field('닉네임 검색', 'player-search', input('player-search', 'search', `value="${esc(ui.search)}" placeholder="닉네임#태그"`))}${field('포지션', 'position-filter', select('position-filter', '<option value="">전체</option>' + positionOptions(ui.position)))}<span class="muted">표시 ${list.length}명</span></div><div class="table-wrap"><table><thead><tr><th>닉네임</th><th>티어</th><th>주 / 부 포지션</th><th>지원 구분</th><th>팀 / 승인 상태</th><th>참가 가능 시간</th></tr></thead><tbody>${list.map(p => `<tr><td>${playerLabel(p)}</td><td>${esc(p.tier)}</td><td>${pos[p.position]} / ${pos[p.secondary]}</td><td>${p.kind === 'captain' ? '팀장' : '선수'}</td><td>${!p.approved ? '<span class="gold">승인 대기</span>' : esc(teamName(p.teamId))}</td><td>${esc(p.availability)}</td></tr>`).join('')}</tbody></table></div></section>` +
+    (isAdmin() ? panel('참가자 정보 수정', `<form id="player-info-form" class="form-grid">${field('참가자', 'info-player', select('info-player', options(state.players.map(p => [p.id, p.nickname]))))}${field('이름', 'info-name', input('info-name','text','required maxlength="50"'))}${field('이번 시즌 승리', 'info-wins', input('info-wins','number','min="0" max="9999" placeholder="미등록"'))}${field('이번 시즌 패배', 'info-losses', input('info-losses','number','min="0" max="9999" placeholder="미등록"'))}<button class="btn primary full">참가자 정보 저장</button></form>`) : '') +
     (isAdmin() ? panel('참가 승인', state.players.filter(p => !p.approved).map(p => `<div class="application row between"><span>${esc(p.nickname)} · ${p.kind === 'captain' ? '팀장 지원 · ' + state.tierPoints[p.tier] + 'P' : '선수 지원'}</span>${btn('승인', 'approve', false, false, `data-id="${p.id}"`)}</div>`).join('') || '<p class="muted">승인 대기 중인 참가자가 없습니다.</p>') : '') +
-    panel('팀장 티어별 지급 포인트', `<div class="table-wrap"><table><thead><tr><th>티어</th><th>초기 포인트</th></tr></thead><tbody>${Object.entries(state.tierPoints).map(([tier, points]) => `<tr><td>${esc(tier)}</td><td class="number gold">${points.toLocaleString()}P</td></tr>`).join('')}</tbody></table></div>`);
+    panel('팀장 티어별 지급 포인트', `<div class="table-wrap"><table><thead><tr><th>티어</th><th>초기 포인트</th></tr></thead><tbody>${[['마스터',2000],['다이아 I~II',2100],['다이아 III~에메랄드 I',2200],['에메랄드 II~III',2250],['에메랄드 IV~플래티넘 II',2300],['플래티넘 III~골드 I',2400],['골드 II~실버 IV',2500]].map(([tier, points]) => `<tr><td>${esc(tier)}</td><td class="number gold">${points.toLocaleString()}P</td></tr>`).join('')}</tbody></table></div>`);
 }
 function auctionStatus() { return ({ setup: '명단 준비', published: '호명 순서 공개', running: '경매 진행 중', choosing: '선수의 팀 선택 대기', finished: '경매 종료' })[state.auction.status]; }
 function renderAuction() {
+  if (state.viewer.role === 'viewer') { $('#app').innerHTML = heading('선수 경매', '경매를 보려면 대회 계정으로 로그인하세요.', btn('대회 로그인', 'open-login')); return; }
   const a = state.auction, nominee = player(a.order[a.index]), mine = team(state.viewer.teamId);
   const choosing = a.status === 'choosing';
   const nomineeVisible = a.status === 'running' || choosing;
@@ -93,7 +103,7 @@ function renderAuction() {
   const reason = a.status !== 'running' ? '경매가 시작되면 입찰할 수 있습니다.' : !mine ? '팀장으로 로그인하면 입찰할 수 있습니다.' : mine.points < minimumBid ? '사용 가능한 포인트가 부족합니다.' : members(mine.id).some(p => p.position === nominee?.position) ? '이미 확보한 포지션입니다. 이 선수에게 입찰할 수 없습니다.' : members(mine.id).length >= 5 ? '5인 팀 구성이 완료되었습니다.' : '';
   $('#app').innerHTML = heading('선수 경매', '사전 공지된 순서대로 진행합니다. 입찰 금액과 낙찰은 번복할 수 없습니다.', `<span class="badge">${auctionStatus()}</span>`) +
     `<div class="notice">팀장 티어별 포인트 · 50P 단위 · 최초 20초 / 입찰마다 10초 재설정 · 같은 포지션 영입 금지 · 낙찰 취소 불가</div>` + choicePanel +
-    `<section class="desk">${panel('현재 호명 선수', `<div class="player-name">${nomineeVisible ? playerLabel(nominee) : a.status === 'finished' ? '모든 선수 호명 완료' : '경매 시작 대기'}</div><p class="gold">${nomineeVisible ? esc(nominee?.tier) + ' · ' + pos[nominee?.position] : '호명 순서는 공개 후 변경할 수 없습니다.'}</p><div class="row between"><span class="muted">남은 시간</span><strong class="timer" data-countdown="${a.deadline || ''}">—</strong></div><div class="progress"><span id="auction-progress"></span></div><p class="muted">최고가가 한 팀이면 자동 낙찰, 동률이면 선수가 팀을 선택합니다.</p>`)}
+    `<section class="desk">${panel('현재 호명 선수', `<div class="row">${nomineeVisible ? tierEmblem(nominee.tier) : ''}<div class="player-name">${nomineeVisible ? playerLabel(nominee) : a.status === 'finished' ? '모든 선수 호명 완료' : '경매 시작 대기'}</div></div><p class="gold">${nomineeVisible ? esc(nominee?.tier) + ' · ' + pos[nominee?.position] : '호명 순서는 공개 후 변경할 수 없습니다.'}</p>${nomineeVisible ? `<p class="muted">이번 시즌 전적 <strong class="gold">${Number.isInteger(nominee.wins) && Number.isInteger(nominee.losses) ? nominee.wins + '승 ' + nominee.losses + '패' : '미등록'}</strong></p>` : ''}<div class="row between"><span class="muted">남은 시간</span><strong class="timer" data-countdown="${a.deadline || ''}">—</strong></div><div class="progress"><span id="auction-progress"></span></div><p class="muted">최고가가 한 팀이면 자동 낙찰, 동률이면 선수가 팀을 선택합니다.</p>`)}
     ${panel('입찰 데스크', `<div class="row between"><span class="muted">최고 입찰</span><span class="gold">${a.leaders.length ? a.leaders.map(id => esc(teamName(id))).join(' / ') : '입찰 없음'}</span></div><div class="big-number number">${a.amount.toLocaleString()}P</div><p class="muted">${mine ? esc(mine.name) + ' · 잔여 ' + mine.points + 'P' : '입찰 권한: 해당 팀장'}</p><form id="bid-form" class="stack">${field('입찰 금액 (50P 단위)', 'bid-amount', input('bid-amount', 'number', `min="${minimumBid}" max="${mine?.points ?? 0}" step="50" value="${ui.bid ?? a.amount + 50}" required ${reason ? 'disabled' : ''}`))}<div class="actions">${a.amount && !a.leaders.includes(mine?.id) ? btn('최고가와 같은 금액', 'bid-increment', !!reason, false, 'data-value="0"') : ''}${[50, 100, 200].map(n => btn('+' + n + 'P', 'bid-increment', !!reason, false, `data-value="${n}"`)).join('')}</div><button class="btn primary" ${reason ? 'disabled' : ''}>입찰하기</button><p class="muted">${esc(reason || '입력 실수도 번복할 수 없습니다. 금액을 확인한 뒤 제출하세요.')}</p></form>`)}
     ${panel('진행 안내', `<p class="muted">운영자가 명단을 승인한 뒤 무작위 호명 순서를 공개하고 경매를 시작합니다.</p><div class="stack">${btn('랜덤 순서 추첨·공개', 'publish-order', !isAdmin() || a.status !== 'setup')}${btn('경매 시작', 'start-auction', !isAdmin() || a.status !== 'published', true)}${isAdmin() ? btn('선수 PIN 관리', 'open-player-pin') : ''}<a href="/teams/Teams.html" class="btn">팀 명단·라인 스왑</a></div><p class="muted">유찰 선수는 아래에 남습니다. 재경매 규칙은 미정입니다.</p>`)}</section>` +
     panel('사전 공개 호명 순서', a.order.length ? `<ol class="order-list">${a.order.map((id, i) => `<li class="${i === a.index && nomineeVisible ? 'current' : i < a.index ? 'past' : ''}">${playerLabel(player(id))} · ${pos[player(id)?.position]}</li>`).join('')}</ol>` : '<p class="muted">운영자가 순서를 공개하면 모든 참가자가 여기서 확인할 수 있습니다.</p>') +
@@ -174,7 +184,7 @@ function updateClocks() {
     const seconds = Math.max(0, Math.ceil((deadline - now()) / 1000));
     el.textContent = seconds >= 60 ? Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0') : seconds + '초';
   });
-  if ($('#auction-progress')) $('#auction-progress').style.width = Math.max(0, Math.min(100, (state.auction.deadline - now()) / ((state.auction.amount ? 10 : 20) * 1000) * 100)) + '%';
+  if ($('#auction-progress') && state.auction.deadline) $('#auction-progress').style.width = Math.max(0, Math.min(100, (state.auction.deadline - now()) / ((state.auction.amount ? 10 : 20) * 1000) * 100)) + '%';
 }
 function render() {
   const active = document.activeElement, activeId = active?.id, selection = active?.selectionStart;
@@ -188,6 +198,12 @@ function render() {
   if (activeId && document.getElementById(activeId)) {
     const el = document.getElementById(activeId); el.focus({ preventScroll: true });
     if (typeof selection === 'number' && ['text','search'].includes(el.type)) el.setSelectionRange(selection, selection);
+  }
+  if ($('#info-player') && !values.has('info-player')) {
+    const person = player($('#info-player').value);
+    $('#info-name').value = person?.name || '';
+    $('#info-wins').value = person?.wins ?? '';
+    $('#info-losses').value = person?.losses ?? '';
   }
   updateClocks();
 }
@@ -204,7 +220,14 @@ document.addEventListener('click', async event => {
   if (!button || button.disabled) return;
   const action = button.dataset.action;
   try {
-    if (action === 'open-login') openDialog('대회 로그인', `<form id="login-form" class="stack">${field('로그인 구분', 'login-role', select('login-role','<option value="captain">팀장</option><option value="player">선수</option><option value="admin">운영자</option>'))}${field('팀장 소속 팀', 'login-team', select('login-team', teamOptions()))}<div id="login-player-field" hidden>${field('선수 닉네임', 'login-player', select('login-player', options(state.players.filter(p => p.approved && p.kind === 'player').map(p => [p.id, p.nickname]))))}</div>${field('PIN', 'login-pin', input('login-pin','password','required inputmode="numeric" autocomplete="current-password" minlength="6" maxlength="12"'))}<p class="muted">팀장과 선수는 운영자에게 PIN을 전달받으세요. 관전에는 로그인이 필요하지 않습니다.</p><button class="btn primary">로그인</button></form>`);
+    if (action === 'organizer-contact') {
+      const instagram = state.organizer?.instagram;
+      const phone = state.organizer?.phone;
+      const profile = instagram && /^https:\/\/(www\.)?instagram\.com\/[A-Za-z0-9._]+\/?$/.test(instagram) ? `<p><a href="${esc(instagram)}" target="_blank" rel="noopener">인스타그램 보기</a></p>` : '<p class="muted">인스타그램 미등록</p>';
+      const contact = phone && /^[0-9+ ()-]{7,25}$/.test(phone) ? `<p><a href="tel:${esc(phone)}">${esc(phone)}</a></p>` : '<p class="muted">전화번호 미등록</p>';
+      openDialog('전준영', profile + contact);
+    }
+    else if (action === 'open-login') openDialog('대회 로그인', `<form id="login-form" class="stack">${field('로그인 구분', 'login-role', select('login-role','<option value="captain">팀장</option><option value="player">선수</option><option value="admin">운영자</option>'))}${field('팀장 소속 팀', 'login-team', select('login-team', teamOptions()))}<div id="login-player-field" hidden>${field('선수 닉네임', 'login-player', select('login-player', options(state.players.filter(p => p.approved && p.kind === 'player').map(p => [p.id, p.nickname]))))}</div>${field('PIN', 'login-pin', input('login-pin','password','required inputmode="numeric" autocomplete="current-password" minlength="6" maxlength="12"'))}<p class="muted">팀장과 선수는 운영자에게 PIN을 전달받으세요. 관전에는 로그인이 필요하지 않습니다.</p><button class="btn primary">로그인</button></form>`);
     else if (action === 'close-dialog') $('#dialog').close();
     else if (action === 'logout') { await request('/api/logout',{}); ui.privateBans = { BLUE: [], RED: [] }; ui.selected = null; await refresh(true); }
     else if (action === 'open-register') openRegister();
@@ -257,6 +280,12 @@ document.addEventListener('change', e => {
     $('#login-team').closest('label').hidden = e.target.value !== 'captain';
     $('#login-player-field').hidden = e.target.value !== 'player';
   }
+  if (e.target.id === 'info-player') {
+    const person = player(e.target.value);
+    $('#info-name').value = person?.name || '';
+    $('#info-wins').value = person?.wins ?? '';
+    $('#info-losses').value = person?.losses ?? '';
+  }
   if (e.target.id === 'position-filter') {ui.position=e.target.value;render();}
   if (e.target.id === 'admin-side') {ui.adminSide=e.target.value;render();}
   if (e.target.id === 'result-event') {ui.resultEvent=e.target.value;render();}
@@ -275,6 +304,12 @@ document.addEventListener('submit', async e => {
       await request('/api/player-pin', { playerId: value('pin-player'), pin: value('player-pin') });
       $('#dialog').close();
       toast('선수 PIN을 설정했습니다.');
+    }
+    else if (form.id === 'player-info-form') {
+      const wins = value('info-wins'), losses = value('info-losses');
+      if ((wins === '') !== (losses === '')) throw new Error('승리와 패배를 모두 입력하거나 모두 비워주세요.');
+      await act('update-player-info', { playerId: value('info-player'), name: value('info-name'), wins: wins === '' ? null : Number(wins), losses: losses === '' ? null : Number(losses) });
+      toast('참가자 정보를 저장했습니다.');
     }
     else if (form.id === 'register-form') {
       await act('register',{nickname:value('reg-nickname'),kind:value('reg-kind'),tier:value('reg-tier'),position:value('reg-position'),secondary:value('reg-secondary'),availability:value('reg-availability')});
@@ -314,6 +349,6 @@ document.body.insertAdjacentHTML('beforeend','<dialog id="dialog"></dialog><div 
 try {
   champions=await request('/assets/champions.json');
   await refresh(true);
-  if(page==='participants'&&location.hash==='#register'&&state?.auction.status==='setup')openRegister();
+
   setInterval(()=>refresh(),1000);setInterval(updateClocks,250);
 } catch(error) {$('#connection').hidden=false;$('#connection').textContent='Node 서버를 실행한 뒤 접속하세요. npm start';}
