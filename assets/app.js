@@ -37,7 +37,7 @@ async function request(url, data) {
 }
 async function act(type, payload = {}) {
   const next = await request('/api/action', { type, payload });
-  state = { ...next, tierPoints: state.tierPoints, formSyncReady: state.formSyncReady, organizer: state.organizer }; offset = next.serverNow - Date.now(); render();
+  state = { ...next, tierPoints: state.tierPoints, formSyncReady: state.formSyncReady, rankedSyncReady: state.rankedSyncReady, organizer: state.organizer }; offset = next.serverNow - Date.now(); render();
 }
 function identity() {
   if (state.viewer.role === 'player') return player(state.viewer.playerId)?.nickname || '선수';
@@ -84,10 +84,10 @@ function priorityText() {
   return teamName(p.teamIds[0]) + ' — 잔여 포인트 1위 · 예선·본선 진영 선택 우선권';
 }
 function renderHome() {
-  $('#home-status').innerHTML = `<div class="notice"><strong>체험용 예시 · 일정 미정 · 모집 인원 미정</strong><br>팀장 티어에 따라 2,000~2,500P 지급 · 50P 단위 입찰 · 20초 최초 대기 / 추가 입찰 10초 · 경매 종료 후 20분 라인 스왑</div><div class="actions" style="margin:18px 0">${btn('운영 규칙 보기', 'open-rules')}${isAdmin() ? btn('팀장 PIN 관리', 'open-pins') : ''}<a class="btn" href="/teams/Teams.html">팀 명단 확인</a><a class="btn" href="/schedule/Schedule.html">일정 달력</a><a class="btn" href="/results/Results.html">경기 결과</a></div>${teamCards()}`;
+  $('#home-status').innerHTML = `<div class="notice"><strong>${state.demo ? "체험용 예시 · " : ""}일정 미정 · 모집 인원 미정</strong><br>팀장 티어에 따라 2,000~2,500P 지급 · 50P 단위 입찰 · 20초 최초 대기 / 추가 입찰 10초 · 경매 종료 후 20분 라인 스왑</div><div class="actions" style="margin:18px 0">${btn('운영 규칙 보기', 'open-rules')}${isAdmin() ? btn('팀장 PIN 관리', 'open-pins') : ''}<a class="btn" href="/teams/Teams.html">팀 명단 확인</a><a class="btn" href="/schedule/Schedule.html">일정 달력</a><a class="btn" href="/results/Results.html">경기 결과</a></div>${teamCards()}`;
 }
 function formApplications() {
-  const pending = (state.applications || []).filter(application => !application.playerId);
+  const pending = (state.applications || []).filter(application => !application.playerId && !application.removedAt);
   const items = pending.map(application => `<div class="application row between">
     <div><strong>${esc(application.name)}</strong> / ${esc(application.nickname)}
       <p class="muted">${esc(application.timestamp)} · ${esc(application.position)} · 팀장 지원 ${esc(application.captain || '미기재')}</p>
@@ -100,11 +100,11 @@ function formApplications() {
 }
 
 function renderParticipants() {
-  const participants = state.players.filter(p => !state.demo || !/#demo$/i.test(p.nickname));
+  const participants = state.players;
   const list = participants.filter(p => p.approved && ((p.name || '').toLowerCase().includes(ui.search.toLowerCase()) || p.nickname.toLowerCase().includes(ui.search.toLowerCase()) ) && (!ui.position || p.position === ui.position));
   $('#app').innerHTML = heading('참가자 정보', '운영진이 참가를 확정한 명단입니다.') +
     (isAdmin() ? formApplications() : '') +
-    `<section class="panel stack"><div class="row">${field('닉네임 검색', 'player-search', input('player-search', 'search', `value="${esc(ui.search)}" placeholder="닉네임#태그"`))}${field('포지션', 'position-filter', select('position-filter', '<option value="">전체</option>' + positionOptions(ui.position)))}<span class="muted">표시 ${list.length}명</span></div><div class="table-wrap"><table><thead><tr><th>닉네임 · 티어 · 시즌 전적</th><th>주 / 부 포지션</th><th>지원 구분</th><th>팀 / 승인 상태</th><th>참가 가능 시간</th>${isAdmin() ? '<th>관리</th>' : ''}</tr></thead><tbody>${list.map(p => `<tr><td><div class="participant-rank">${playerLabel(p)}${tierEmblem(p.tier)}<span class="participant-tier">${esc(p.tier)}</span><span class="muted" title="이번 시즌 전적">${seasonRecord(p)}</span></div></td><td>${pos[p.position]} / ${pos[p.secondary]}</td><td>${p.kind === 'captain' ? '팀장' : '선수'}</td><td>${!p.approved ? '<span class="gold">승인 대기</span>' : esc(teamName(p.teamId))}</td><td>${esc(p.availability)}</td>${isAdmin() ? `<td>${btn('수정', 'edit-participant', false, false, `data-id="${esc(p.id)}"`)}</td>` : ''}</tr>`).join('')}</tbody></table></div></section>` +
+    `<section class="panel stack"><div class="row">${field('닉네임 검색', 'player-search', input('player-search', 'search', `value="${esc(ui.search)}" placeholder="닉네임#태그"`))}${field('포지션', 'position-filter', select('position-filter', '<option value="">전체</option>' + positionOptions(ui.position)))}<span class="muted">표시 ${list.length}명</span></div><div class="table-wrap"><table><thead><tr><th>닉네임 · 티어 · 시즌 전적</th><th>주 / 부 포지션</th><th>지원 구분</th><th>팀 / 승인 상태</th><th>참가 가능 시간</th>${isAdmin() ? '<th>관리</th>' : ''}</tr></thead><tbody>${list.map(p => `<tr><td><div class="participant-rank">${playerLabel(p)}${tierEmblem(p.rankedTier || p.tier)}<span class="participant-tier">${esc(p.rankedTier || p.tier)}</span><span class="muted" title="이번 시즌 전적">${seasonRecord(p)}</span></div></td><td>${pos[p.position]} / ${pos[p.secondary]}</td><td>${p.kind === 'captain' ? '팀장' : '선수'}</td><td>${!p.approved ? '<span class="gold">승인 대기</span>' : esc(teamName(p.teamId))}</td><td>${esc(p.availability)}</td>${isAdmin() ? `<td>${btn('수정', 'edit-participant', false, false, `data-id="${esc(p.id)}"`)}${btn('전적 갱신', 'sync-ranked', !state.rankedSyncReady, false, `data-id="${esc(p.id)}"`)}</td>` : ''}</tr>`).join('')}</tbody></table></div></section>` +
     (isAdmin() ? panel('참가 승인', participants.filter(p => !p.approved).map(p => `<div class="application row between"><span>${esc(p.nickname)} · ${p.kind === 'captain' ? '팀장 지원 · ' + state.tierPoints[p.tier] + 'P' : '선수 지원'}</span>${btn('승인', 'approve', false, false, `data-id="${p.id}"`)}</div>`).join('') || '<p class="muted">승인 대기 중인 참가자가 없습니다.</p>') : '') +
     panel('팀장 티어별 지급 포인트', `<div class="table-wrap"><table><thead><tr><th>티어</th><th>초기 포인트</th></tr></thead><tbody>${[['마스터',2000],['다이아 I~II',2100],['다이아 III~에메랄드 I',2200],['에메랄드 II~III',2250],['에메랄드 IV~플래티넘 II',2300],['플래티넘 III~골드 I',2400],['골드 II~실버 IV',2500]].map(([tier, points]) => `<tr><td>${esc(tier)}</td><td class="number gold">${points.toLocaleString()}P</td></tr>`).join('')}</tbody></table></div>`);
 }
@@ -181,14 +181,21 @@ function renderSchedule() {
     const day = i - first + 1;
     if (day < 1 || day > days) return '<div class="day empty"></div>';
     const date = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
-    return `<div class="day ${date === today ? 'today' : ''}"><time datetime="${date}">${day}</time>${state.events.filter(e => eventDate(e) === date).map(e => `<a class="calendar-event" href="/results/Results.html#${e.id}">${e.start.slice(11, 16)} ${esc(e.kind)}<br>${esc(e.title)}</a>`).join('')}</div>`;
+    return `<div class="day ${date === today ? 'today' : ''}"><time datetime="${date}">${day}</time>${state.events.filter(e => eventDate(e) === date).map(e => {
+      const scrimTitle = e.title.match(/모의 스크림 \d+차$/)?.[0];
+      const label = e.kind === '스크림' && scrimTitle ? `${e.start.slice(11, 16)} ${esc(scrimTitle)}`
+        : e.kind === '접수' || ['season1-contact-open', 'season1-contact-close'].includes(e.id) ? `${e.start.slice(11, 16)} ${esc(e.title)}`
+        : `${e.start.slice(11, 16)} ${esc(e.kind)}<br>${esc(e.title)}`;
+      return `<button type="button" class="calendar-event" data-action="schedule-details" data-id="${esc(e.id)}">${label}</button>`;
+    }).join('')}</div>`;
   }).join('');
-  $('#app').innerHTML = heading('일정 달력', '대회·스크림 일정을 한국 시간으로 확인하세요. 현재 실제 대회 일정은 미정입니다.') + panel(`${y}년 ${m + 1}월`, `<div class="actions" style="margin-bottom:18px">${btn('이전 달', 'prev-month')}${btn('오늘', 'today-month')}${btn('다음 달', 'next-month')}</div><div class="calendar">${['일', '월', '화', '수', '목', '금', '토'].map(x => '<div class="weekday">' + x + '</div>').join('')}${cells}</div>`) +
-    panel('등록된 일정', state.events.length ? `<ul class="roster">${[...state.events].sort((a, b) => a.start.localeCompare(b.start)).map(e => `<li><span>${esc(e.start.slice(0, 16).replace('T', ' '))} KST · ${esc(e.kind)}</span><span>${esc(e.title)} · ${esc(teamName(e.teamA))} vs ${esc(teamName(e.teamB))} · ${e.bestOf}판 ${Math.ceil(e.bestOf / 2)}선승</span></li>`).join('')}</ul>` : '<p class="muted">등록된 일정이 없습니다. 운영자가 대회·스크림 일정을 추가할 수 있습니다.</p>') +
+  $('#app').innerHTML = heading('일정 달력', '2026년 12월~2027년 1월 · 한국 시간 기준 · 일정을 누르면 세부사항을 확인할 수 있습니다.') + panel(`${y}년 ${m + 1}월`, `<div class="actions" style="margin-bottom:18px">${btn('이전 달', 'prev-month')}${btn('오늘', 'today-month')}${btn('다음 달', 'next-month')}</div><div class="calendar">${['일', '월', '화', '수', '목', '금', '토'].map(x => '<div class="weekday">' + x + '</div>').join('')}${cells}</div>`) +
+    (state.scheduleNotes?.length ? panel('참가 및 일정 안내', `<ul class="rules-list">${state.scheduleNotes.map(note => `<li>${esc(note)}</li>`).join('')}</ul>`) : '') +
+    panel('등록된 일정', state.events.length ? `<div class="stack">${[...state.events].sort((a, b) => a.start.localeCompare(b.start)).map(e => `<article class="application"><div class="row between"><strong>${esc(e.title)}</strong>${btn('세부사항', 'schedule-details', false, false, `data-id="${esc(e.id)}"`)}</div><p class="muted">${esc(e.start.slice(0, 16).replace('T', ' '))}${e.end ? ' ~ ' + esc(e.end.slice(11, 16)) : ' 시작'} KST · ${esc(e.kind)}${e.bestOf ? ' · ' + e.bestOf + '판 ' + Math.ceil(e.bestOf / 2) + '선승' : ''}</p>${e.details ? `<p>${esc(e.details)}</p>` : ''}${e.teamA && e.teamB ? `<p>${esc(teamName(e.teamA))} vs ${esc(teamName(e.teamB))}</p>` : ''}</article>`).join('')}</div>` : '<p class="muted">등록된 일정이 없습니다.</p>') +
     (isAdmin() ? panel('일정 등록', `<form id="event-form" class="form-grid">${field('일정 제목', 'event-title', input('event-title', 'text', 'required maxlength="80"'))}${field('구분', 'event-kind', select('event-kind', '<option>대회</option><option>스크림</option>'))}${field('시작 일시 (한국 시간)', 'event-start', input('event-start', 'datetime-local', 'required'))}${field('시리즈 방식', 'event-bestof', select('event-bestof', '<option value="3">3판 2선승제</option><option value="5">5판 3선승제</option>'))}${field('팀 A', 'event-team-a', select('event-team-a', teamOptions(state.teams[0]?.id)))}${field('팀 B', 'event-team-b', select('event-team-b', teamOptions(state.teams[1]?.id)))}<button class="btn primary full">일정 등록</button></form>`) : '');
 }
 function renderResults() {
-  const pending = state.events.filter(e => !state.results.some(r => r.eventId === e.id));
+  const pending = state.events.filter(e => e.teamA && e.teamB && !state.results.some(r => r.eventId === e.id));
   const selectedEvent = pending.find(e => e.id === ui.resultEvent) || pending[0];
   const statsPlayers = selectedEvent ? state.players.filter(p => [selectedEvent.teamA, selectedEvent.teamB].includes(p.teamId)) : [];
   $('#app').innerHTML = heading('대회·스크림 결과', '경기 스코어와 선수별 딜량·골드를 확인하세요. 현재 통계는 운영자가 직접 입력합니다.') +
@@ -279,6 +286,13 @@ document.addEventListener('click', async event => {
       const result = await request('/api/sync-applications', {});
       await refresh(true);
       toast('새 신청 ' + result.added + '건을 가져왔습니다.');
+    } else if (action === 'schedule-details') {
+      const event = state.events.find(item => item.id === button.dataset.id);
+      if (!event) return;
+      openDialog(esc(event.title), `<p>${esc(event.start.slice(0, 16).replace('T', ' '))}${event.end ? ' ~ ' + esc(event.end.slice(0, 16).replace('T', ' ')) : ' 시작'} KST</p>
+        ${event.bestOf ? `<p class="gold">${event.bestOf}판 ${Math.ceil(event.bestOf / 2)}선승제</p>` : ''}
+        ${event.details ? `<p>${esc(event.details)}</p>` : ''}
+        ${event.teamA && event.teamB ? `<p>${esc(teamName(event.teamA))} vs ${esc(teamName(event.teamB))}</p><a class="btn" href="/results/Results.html#${esc(event.id)}">경기 결과 보기</a>` : '<p class="muted">대진은 팀 확정 후 안내합니다.</p>'}`);
     } else if (action === 'edit-participant' && isAdmin()) {
       const person = player(button.dataset.id);
       if (!person?.approved) return;
@@ -287,7 +301,7 @@ document.addEventListener('click', async event => {
       openDialog('참가자 정보 수정', `<form id="player-info-form" data-id="${esc(person.id)}" class="form-grid">
         ${field('이름', 'info-name', input('info-name', 'text', `required maxlength="50" value="${esc(person.name || '')}"`))}
         ${field('롤 닉네임#태그', 'info-nickname', input('info-nickname', 'text', `required maxlength="50" value="${esc(person.nickname)}"`))}
-        ${field('티어', 'info-tier', select('info-tier', tierOptions(person.tier), tierLocked ? 'disabled' : ''))}
+        ${field('경매 기준 티어', 'info-tier', select('info-tier', tierOptions(person.tier), tierLocked ? 'disabled' : ''))}
         ${field('참가 가능 시간', 'info-availability', input('info-availability', 'text', `required maxlength="120" value="${esc(person.availability)}"`))}
         ${field('주 포지션', 'info-position', select('info-position', positionOptions(person.position), orderPublished ? 'disabled' : ''))}
         ${field('부 포지션', 'info-secondary', select('info-secondary', positionOptions(person.secondary)))}
@@ -296,6 +310,13 @@ document.addEventListener('click', async event => {
         ${orderPublished ? '<p class="muted full">호명 순서 공개 후에는 주 포지션과 팀장 티어가 고정됩니다.</p>' : ''}
         <button class="btn primary full">참가자 정보 저장</button>
       </form>`);
+    } else if (action === 'sync-ranked' && isAdmin()) {
+      button.disabled = true;
+      try {
+        await request('/api/sync-ranked', { playerId: button.dataset.id });
+        await refresh(true);
+        toast('솔로 랭크 티어와 승패를 갱신했습니다.');
+      } finally { if (button.isConnected) button.disabled = false; }
     } else if (action === 'review-application') {
       const application = state.applications.find(item => item.id === button.dataset.id);
       const nickname = application.nickname.match(/[^#\n/;,]+#[A-Za-z0-9가-힣]+/)?.[0].trim() || application.nickname;
