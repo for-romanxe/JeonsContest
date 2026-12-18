@@ -1,7 +1,11 @@
 import { createResponseReader } from './lib/form-responses.js';
 import { addDemoRecords } from './lib/demo.js';
+import { openStore, separateLiveState } from './lib/storage.js';
+import { createRankedReader } from './lib/riot.js';
+import { createBackup } from './lib/backups.js';
+import { addSeasonSchedule } from './lib/season-schedule.js';
 import http from 'node:http';
-import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
@@ -13,32 +17,41 @@ const hashPin = pin => {
   return { salt, hash: scryptSync(pin, salt, 32).toString('hex') };
 };
 const validPin = (pin, record) => typeof pin === 'string' && pin.length <= 100 && !!record && timingSafeEqual(scryptSync(pin, record.salt, 32), Buffer.from(record.hash, 'hex'));
-const readJson = file => existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
-function atomicJson(file, value) {
-  writeFileSync(file + '.tmp', JSON.stringify(value, null, 2), { mode: 0o600 });
-  renameSync(file + '.tmp', file);
-}
-
-export function createApp({ dataDir = path.join(root, '.data'), adminPin, initialState, responseReader, clock = Date.now } = {}) {
+export function createApp({ dataDir = path.join(root, '.data'), demo = false, adminPin, initialState, responseReader, rankedReader, secureCookies = false, clock = Date.now } = {}) {
   mkdirSync(dataDir, { recursive: true, mode: 0o700 });
-  const stateFile = path.join(dataDir, 'tournament.json'), authFile = path.join(dataDir, 'auth.json');
-  let state = initialState || readJson(stateFile) || createState();
-  if (addDemoRecords(state)) { state.version++; atomicJson(stateFile, state); }
-  let auth = readJson(authFile) || { admin: null, captains: {} };
+  const store = openStore(dataDir, demo);
+  const saved = store.load('tournament');
+  const legacy = saved || initialState || demo ? null : store.legacyJson('tournament');
+  let state = saved || initialState || (legacy && separateLiveState(legacy)) || createState({ demo });
+  if (addDemoRecords(state)) state.version++;
+  addSeasonSchedule(state);
+  store.save('tournament', state);
+  let auth = store.load('auth') || (!demo && store.legacyJson('auth')) || { admin: null, captains: {} };
+  auth.captains = Object.fromEntries(Object.entries(auth.captains).filter(([id]) => state.teams.some(team => team.id === id)));
+  auth.players = Object.fromEntries(Object.entries(auth.players || {}).filter(([id]) => state.players.some(player => player.id === id)));
   auth.players ??= {};
   if (adminPin) {
     ensure(/^\d{6,12}$/.test(adminPin), '운영자 PIN은 숫자 6~12자리여야 합니다.');
-    auth.admin = hashPin(adminPin);
+    if (!validPin(adminPin, auth.admin)) {
+      auth.admin = hashPin(adminPin);
+      store.sessions.clear();
+    }
   }
   if (!auth.admin) {
     const generated = String(100000 + Number.parseInt(randomBytes(4).toString('hex'), 16) % 900000);
     auth.admin = hashPin(generated);
-    writeFileSync(path.join(dataDir, 'operator-pin.txt'), generated + '\n', { mode: 0o600 });
-    console.log('운영자 PIN이 .data/operator-pin.txt에 생성되었습니다.');
+    const pinFile = path.join(dataDir, demo ? 'demo-operator-pin.txt' : 'operator-pin.txt');
+    writeFileSync(pinFile, generated + '\n', { mode: 0o600 });
+    console.log('운영자 PIN 파일이 생성되었습니다: ' + pinFile);
   }
-  atomicJson(authFile, auth);
-  const sessions = new Map(), attempts = new Map();
-  const save = () => atomicJson(stateFile, state);
+  store.save('auth', auth);
+  createBackup(store, dataDir, demo);
+  const sessions = store.sessions, attempts = new Map();
+  const save = next => { store.save('tournament', next); state = next; };
+  const advanceClock = () => {
+    const next = structuredClone(state);
+    if (tick(next, clock())) save(next);
+  };
   let activeSync;
   function syncResponses() {
     activeSync ??= responseReader().then(records => {
@@ -49,9 +62,10 @@ export function createApp({ dataDir = path.join(root, '.data'), adminPin, initia
         return true;
       });
       if (added.length) {
-        state.applications = [...(state.applications || []), ...added];
-        state.version++;
-        save();
+        const next = structuredClone(state);
+        next.applications = [...(next.applications || []), ...added];
+        next.version++;
+        save(next);
       }
       return added.length;
     }).finally(() => { activeSync = undefined; });
@@ -59,9 +73,7 @@ export function createApp({ dataDir = path.join(root, '.data'), adminPin, initia
   }
   const session = req => {
     const token = (req.headers.cookie || '').split(';').map(x => x.trim()).find(x => x.startsWith('jeons_session='))?.slice(14);
-    const entry = sessions.get(token);
-    if (!entry || entry.expires < clock()) { if (token) sessions.delete(token); return { role: 'viewer' }; }
-    return entry.actor;
+    return token ? sessions.get(token, clock()) || { role: 'viewer' } : { role: 'viewer' };
   };
   const json = (res, code, body, headers = {}) => {
     res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers });
@@ -76,8 +88,9 @@ export function createApp({ dataDir = path.join(root, '.data'), adminPin, initia
   const handler = async (req, res) => {
     try {
       const url = new URL(req.url, 'http://localhost');
-      if (tick(state, clock())) save();
+      advanceClock();
       const actor = session(req);
+      if (req.method === 'GET' && url.pathname === '/healthz') return json(res, 200, { ok: true });
       if (url.pathname.startsWith('/api/')) {
         if (req.method === 'GET' && url.pathname === '/api/state') {
           const view = publicState(state, actor, clock());
@@ -87,7 +100,10 @@ export function createApp({ dataDir = path.join(root, '.data'), adminPin, initia
             view.teams.forEach(team => { delete team.points; delete team.initialPoints; delete team.reservedPoints; delete team.availablePoints; });
             view.players.forEach(player => { delete player.price; });
           }
-          if (actor.role === 'admin') view.formSyncReady = Boolean(responseReader);
+          if (actor.role === 'admin') {
+            view.formSyncReady = Boolean(responseReader);
+            view.rankedSyncReady = Boolean(rankedReader);
+          }
           return json(res, 200, view);
         }
         ensure(req.method === 'POST', '지원하지 않는 요청입니다.', 405);
@@ -108,28 +124,31 @@ export function createApp({ dataDir = path.join(root, '.data'), adminPin, initia
           const viewer = p.role === 'admin' ? { role: 'admin' } : p.role === 'captain'
             ? { role: 'captain', teamId: p.teamId } : { role: 'player', playerId: p.playerId };
           const token = randomBytes(32).toString('hex');
-          sessions.set(token, { actor: viewer, expires: now + 12 * 60 * 60 * 1000 });
-          return json(res, 200, { ok: true }, { 'Set-Cookie': 'jeons_session=' + token + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200' });
+          sessions.set(token, viewer, now + 12 * 60 * 60 * 1000);
+          return json(res, 200, { ok: true }, { 'Set-Cookie': 'jeons_session=' + token + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200' + (secureCookies ? '; Secure' : '') });
         }
         if (url.pathname === '/api/logout') {
           const token = (req.headers.cookie || '').split(';').map(x => x.trim()).find(x => x.startsWith('jeons_session='))?.slice(14);
-          sessions.delete(token);
+          if (token) sessions.delete(token);
           return json(res, 200, { ok: true }, { 'Set-Cookie': 'jeons_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0' });
         }
         if (url.pathname === '/api/captain-pin') {
           ensure(actor.role === 'admin', '운영자만 팀장 PIN을 설정할 수 있습니다.', 403);
           ensure(state.teams.some(t => t.id === p.teamId) && typeof p.pin === 'string' && /^\d{6,12}$/.test(p.pin), '팀과 숫자 6~12자리 PIN을 입력하세요.');
-          auth.captains[p.teamId] = hashPin(p.pin);
-          for (const [token, entry] of sessions) if (entry.actor.teamId === p.teamId) sessions.delete(token);
-          atomicJson(authFile, auth); return json(res, 200, { ok: true });
+          const nextAuth = structuredClone(auth);
+          nextAuth.captains[p.teamId] = hashPin(p.pin);
+          store.save('auth', nextAuth); auth = nextAuth;
+          sessions.revoke('teamId', p.teamId);
+          return json(res, 200, { ok: true });
         }
         if (url.pathname === '/api/player-pin') {
           ensure(actor.role === 'admin', '운영자만 선수 PIN을 설정할 수 있습니다.', 403);
           ensure(state.players.some(player => player.id === p.playerId && player.kind === 'player' && player.approved)
             && typeof p.pin === 'string' && /^[0-9]{6,12}$/.test(p.pin), '승인된 선수와 숫자 6~12자리 PIN을 입력하세요.');
-          auth.players[p.playerId] = hashPin(p.pin);
-          for (const [token, entry] of sessions) if (entry.actor.playerId === p.playerId) sessions.delete(token);
-          atomicJson(authFile, auth);
+          const nextAuth = structuredClone(auth);
+          nextAuth.players[p.playerId] = hashPin(p.pin);
+          store.save('auth', nextAuth); auth = nextAuth;
+          sessions.revoke('playerId', p.playerId);
           return json(res, 200, { ok: true });
         }
         if (url.pathname === '/api/sync-applications') {
@@ -137,6 +156,23 @@ export function createApp({ dataDir = path.join(root, '.data'), adminPin, initia
           ensure(responseReader, '구글폼 응답 시트를 먼저 연결하세요.', 503);
           try { return json(res, 200, { added: await syncResponses() }); }
           catch { return json(res, 502, { error: '응답 시트 연결에 실패했습니다. 서버의 시트 설정과 읽기 권한을 확인하세요.' }); }
+        }
+        if (url.pathname === '/api/sync-ranked') {
+          ensure(actor.role === 'admin', '운영자만 전적을 갱신할 수 있습니다.', 403);
+          ensure(rankedReader, 'Riot API 키를 먼저 설정하세요.', 503);
+          const person = state.players.find(player => player.id === p.playerId && player.approved);
+          ensure(person, '참가자를 선택하세요.', 404);
+          const nickname = person.nickname;
+          const original = JSON.stringify(person);
+          const record = await rankedReader(nickname);
+          ensure(state.players.some(player => player.id === p.playerId && JSON.stringify(player) === original), '참가자 정보가 변경되었습니다. 다시 조회하세요.', 409);
+          const next = structuredClone(state);
+          Object.assign(next.players.find(player => player.id === p.playerId), {
+            rankedTier: record.tier, wins: record.wins, losses: record.losses, rankedUpdatedAt: record.updatedAt
+          });
+          next.version++;
+          save(next);
+          return json(res, 200, { ok: true });
         }
         if (url.pathname === '/api/action') {
           ensure(p.type !== 'register', '참가 신청은 구글폼에서 접수합니다.', 403);
@@ -146,7 +182,7 @@ export function createApp({ dataDir = path.join(root, '.data'), adminPin, initia
           }
           const next = structuredClone(state);
           applyAction(next, p.type, p.payload, actor, clock());
-          state = next; save(); return json(res, 200, publicState(state, actor, clock()));
+          store.save('tournament', next); state = next; return json(res, 200, publicState(state, actor, clock()));
         }
         return json(res, 404, { error: 'API를 찾을 수 없습니다.' });
       }
@@ -171,23 +207,34 @@ export function createApp({ dataDir = path.join(root, '.data'), adminPin, initia
       json(res, status, { error: status === 500 ? '서버 처리에 실패했습니다.' : error.message });
     }
   };
-  const timer = setInterval(() => { if (tick(state, clock())) save(); }, 250);
+  const timer = setInterval(() => {
+    try { advanceClock(); } catch (error) { console.error('경매 상태 저장 실패:', error.message); }
+  }, 250);
   timer.unref();
   const server = http.createServer(handler);
+  const backupTimer = setInterval(() => {
+    try { createBackup(store, dataDir, demo); } catch (error) { console.error('DB 백업 실패:', error.message); }
+  }, 6 * 60 * 60 * 1000);
+  backupTimer.unref();
   const runSync = () => syncResponses().catch(() => console.warn('구글폼 응답 시트 동기화 실패'));
   const syncTimer = responseReader ? setInterval(runSync, 30000) : undefined;
   if (responseReader) server.once('listening', runSync);
-  server.on('close', () => { clearInterval(timer); clearInterval(syncTimer); });
+  server.on('close', () => { clearInterval(timer); clearInterval(syncTimer); clearInterval(backupTimer); });
+  server.on('close', () => { Promise.resolve(activeSync).finally(() => store.close()).catch(() => {}); });
   return server;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT || 3000), host = process.env.HOST || '127.0.0.1';
-  const responseReader = createResponseReader({
+  ensure(!process.env.DEMO_MODE || ['0', '1'].includes(process.env.DEMO_MODE), 'DEMO_MODE는 0 또는 1이어야 합니다.');
+  const demo = process.env.DEMO_MODE === '1';
+  const responseReader = demo ? null : createResponseReader({
     sheetId: process.env.FORM_RESPONSE_SHEET_ID,
     range: process.env.FORM_RESPONSE_RANGE,
     credentialsFile: process.env.FORM_GOOGLE_CREDENTIALS_FILE
   });
-  const server = createApp({ dataDir: process.env.DATA_DIR || undefined, adminPin: process.env.ADMIN_PIN, responseReader });
+  const server = createApp({ dataDir: process.env.DATA_DIR || undefined, demo, adminPin: process.env.ADMIN_PIN, responseReader,
+    rankedReader: demo ? null : createRankedReader(process.env.RIOT_API_KEY), secureCookies: process.env.COOKIE_SECURE === '1' });
   server.listen(port, host, () => console.log('전낳대: http://' + host + ':' + port));
+  for (const signal of ['SIGTERM', 'SIGINT']) process.once(signal, () => server.close(() => process.exit(0)));
 }
