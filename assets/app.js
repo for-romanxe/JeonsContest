@@ -223,7 +223,10 @@ document.addEventListener('click', async event => {
     if (action === 'organizer-contact') {
       const instagram = state.organizer?.instagram;
       const phone = state.organizer?.phone;
-      const profile = instagram && /^https:\/\/(www\.)?instagram\.com\/[A-Za-z0-9._]+\/?$/.test(instagram) ? `<p><a href="${esc(instagram)}" target="_blank" rel="noopener">인스타그램 보기</a></p>` : '<p class="muted">인스타그램 미등록</p>';
+      const handle = instagram?.match(/^https:\/\/(?:www\.)?instagram\.com\/([A-Za-z0-9._]+)\/?$/)?.[1];
+      const profile = handle
+        ? `<p>인스타그램 <a href="${esc(instagram)}" target="_blank" rel="noopener">@${esc(handle)}</a></p>`
+        : '<p class="muted">인스타그램 미등록</p>';
       const contact = phone && /^[0-9+ ()-]{7,25}$/.test(phone) ? `<p><a href="tel:${esc(phone)}">${esc(phone)}</a></p>` : '<p class="muted">전화번호 미등록</p>';
       openDialog('전준영', profile + contact);
     }
