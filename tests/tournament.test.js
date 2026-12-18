@@ -11,14 +11,14 @@ const action = (s, type, p = {}, actor = admin, time = at) => applyAction(s, typ
   ...p
 }, actor, time);
 function running() {
-  const s = createState({ demo: true }); action(s, 'publish-order'); action(s, 'start-auction'); return s;
+  const s = createState(); action(s, 'publish-order'); action(s, 'start-auction'); return s;
 }
 function buyer(s) {
   const position = s.players.find(p => p.id === s.auction.order[s.auction.index]).position;
   return s.teams.find(t => !s.players.some(p => p.teamId === t.id && p.position === position));
 }
 function series(mode = 'private') {
-  const s = createState({ demo: true });
+  const s = createState();
   action(s, 'create-series', { BLUE: s.teams[0].id, RED: s.teams[1].id, mode, bestOf: 3 }); return s;
 }
 function finishDraft(s) {
@@ -31,7 +31,7 @@ function finishDraft(s) {
 }
 
 test('티어별 초기 예산과 20명의 예시 참가자를 생성한다', () => {
-  const s = createState({ demo: true });
+  const s = createState();
   assert.equal(s.players.length, 20);
   assert.deepEqual(s.teams.map(t => t.initialPoints), [2000,2100,2250,2500]);
   assert.equal(tierPoints['다이아몬드 III'],2200);
@@ -40,11 +40,11 @@ test('티어별 초기 예산과 20명의 예시 참가자를 생성한다', () 
   assert.equal(tierPoints['실버 IV'],2500);
 });
 test('순서는 한 번만 추첨하고 공개 후 참가 변경을 막는다', () => {
-  const s = createState({ demo: true }); action(s,'publish-order');
+  const s = createState(); action(s,'publish-order');
   assert.equal(new Set(s.auction.order).size,16);
   assert.throws(()=>action(s,'publish-order'),/다시 추첨/);
   assert.throws(()=>action(s,'register',{}),/호명 순서 공개/);
-  assert.throws(()=>action(createState({ demo: true }),'publish-order',{},captain('team-0')),/운영자/);
+  assert.throws(()=>action(createState(),'publish-order',{},captain('team-0')),/운영자/);
 });
 test('50P 단위, 같은 팀의 중복 입찰, 포지션 중복, 보유 포인트를 검증한다', () => {
   const s=running(), team=buyer(s);
@@ -84,7 +84,7 @@ test('최초 20초 무입찰 시 유찰하며 재시작 후에도 기한을 연�
   assert.equal(s.auction.passed.length,16);
 });
 test('20분 스왑 마감과 팀별 권한을 검사한다', () => {
-  const s=createState({ demo: true }), member=s.players.find(p=>p.kind==='player'&&p.position==='TOP');
+  const s=createState(), member=s.players.find(p=>p.kind==='player'&&p.position==='TOP');
   member.teamId='team-0';
   s.auction.status='finished';s.auction.swapDeadline=at+1200000;
   const p={teamId:'team-0',firstId:'captain-0',secondId:member.id};
@@ -96,7 +96,7 @@ test('20분 스왑 마감과 팀별 권한을 검사한다', () => {
   assert.throws(()=>action(s,'start-tournament',{},admin,at+1200000),/5인 명단/);
 });
 test('잔여 포인트 동률을 임의로 해결하지 않는다', () => {
-  const s=createState({ demo: true });s.auction.status='finished';s.teams.forEach(t=>t.points=500);
+  const s=createState();s.auction.status='finished';s.teams.forEach(t=>t.points=500);
   assert.equal(priority(s).status,'tie');
   s.teams[2].points=550;
   assert.deepEqual(priority(s),{status:'decided',teamIds:['team-2']});
@@ -147,7 +147,7 @@ test('소프트 피어리스는 자기 팀 이전 픽만 금지하고 리밴픽�
   assert.equal(s.series.wins.RED,1);
 });
 test('일정과 결과를 검증하고 선수별 딜량·골드를 저장한다', () => {
-  const s=createState({ demo: true }), event={title:'예시 스크림',kind:'스크림',start:'2026-12-20T20:00:00+09:00',teamA:'team-0',teamB:'team-1',bestOf:3};
+  const s=createState(), event={title:'예시 스크림',kind:'스크림',start:'2026-12-20T20:00:00+09:00',teamA:'team-0',teamB:'team-1',bestOf:3};
   assert.throws(()=>action(s,'save-event',event,{role:'viewer'}),/운영자/);
   action(s,'save-event',event);
   const p={eventId:s.events.at(-1).id,scoreA:2,scoreB:1,stats:s.players.filter(x=>['team-0','team-1'].includes(x.teamId)).map(x=>({playerId:x.id,damage:25000,gold:15000}))};
@@ -158,7 +158,7 @@ test('일정과 결과를 검증하고 선수별 딜량·골드를 저장한다'
 });
 
 test('낡은 밴픽 단계의 요청을 거부하고 BO5는 3승에서 종료한다', () => {
-  const s=createState({ demo: true });
+  const s=createState();
   action(s,'create-series',{BLUE:'team-0',RED:'team-1',mode:'hard',bestOf:5});
   const gameId=currentGame(s).id;
   action(s,'draft-choice',{championId:champions[0].id});
@@ -183,7 +183,7 @@ test('상위 입찰이 들어오면 직전 팀의 포인트를 다시 사용할 
 });
 
 test('모의 결승은 10인 통계와 우승·준우승 예시 이력을 제공한다', () => {
-  const s = createState({ demo: true }), result = s.results.find(r => r.demo);
+  const s = createState(), result = s.results.find(r => r.demo);
   assert.equal(result.scoreA, 3);
   assert.equal(result.scoreB, 1);
   assert.equal(result.stats.length, 10);

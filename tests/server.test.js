@@ -10,7 +10,7 @@ import { champions } from '../lib/tournament.js';
 const pin = '836291';
 async function fixture(t, clock, responseReader) {
   const dir = mkdtempSync(path.join(tmpdir(),'jeonscontest-test-'));
-  const server = createApp({ dataDir:dir,demo:true,adminPin:pin, clock, responseReader });
+  const server = createApp({ dataDir:dir,adminPin:pin, clock, responseReader });
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   t.after(async()=>{await new Promise(resolve=>server.close(resolve));rmSync(dir,{recursive:true,force:true});});
   const base='http://127.0.0.1:'+server.address().port;
@@ -91,10 +91,8 @@ test('동률이면 호명된 선수만 선택하고 낙찰 팀만 차감한다',
   assert.equal(s.auction.amount,50);
   assert.equal(s.auction.history.length,2);
   assert.equal((await call('/api/action',{type:'bid',payload:{playerId:'stale-player',amount:100}},cookies[0])).status,409);
-  const { DatabaseSync }=await import('node:sqlite');
-  const db = new DatabaseSync(path.join(dir, 'demo.sqlite'), { readOnly: true });
-  const stored=JSON.parse(db.prepare("SELECT value FROM documents WHERE name = 'tournament'").get().value);
-  db.close();
+  const { readFileSync }=await import('node:fs');
+  const stored=JSON.parse(readFileSync(path.join(dir,'tournament.json'),'utf8'));
   assert.deepEqual(stored.auction.leaders,s.auction.leaders);
   assert.equal(stored.auction.deadline,s.auction.deadline);
   assert.equal(stored.viewer,undefined);
