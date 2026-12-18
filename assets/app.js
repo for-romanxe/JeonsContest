@@ -45,7 +45,11 @@ function identity() {
 }
 function header() {
   const visibleRoutes = state.viewer.role === 'viewer' ? routes : [...routes.slice(0, 2), ['auction', 'Auction', '선수 경매'], ...routes.slice(2)];
-  const markup = `<div class="topbar"><a class="wordmark" href="/home/Home.html"><img src="/public/images/jeonnatdae-season1.png" alt="전낳대 시즌 1 로고"><span>전낳대 <small>SEASON 1</small></span></a><nav class="nav-links" aria-label="주요 메뉴">${visibleRoutes.map(([dir, file, label]) => `<a href="/${dir}/${file}.html" ${dir === page ? 'aria-current="page"' : ''}>${label}</a>`).join('')}</nav><div class="session"><span>${esc(identity())}</span>${btn(state.viewer.role === 'viewer' ? '대회 로그인' : '로그아웃', state.viewer.role === 'viewer' ? 'open-login' : 'logout')}</div></div>`;
+  const instagram = state.organizer?.instagram;
+  const handle = instagram?.match(/^https:\/\/(?:www\.)?instagram\.com\/([A-Za-z0-9._]+)\/?$/)?.[1];
+  const phone = state.organizer?.phone;
+  const contact = `<span class="header-contact">대회 관련 문의: ${handle ? `<a href="${esc(instagram)}" target="_blank" rel="noopener">${esc(handle)}</a>` : '인스타 미등록'}${phone ? `, ${esc(phone)}` : ''}</span>`;
+  const markup = `<div class="topbar"><a class="wordmark" href="/home/Home.html"><img src="/public/images/jeonnatdae-season1.png" alt="전낳대 시즌 1 로고"><span>전낳대 <small>SEASON 1</small></span></a><nav class="nav-links" aria-label="주요 메뉴">${visibleRoutes.map(([dir, file, label]) => `<a href="/${dir}/${file}.html" ${dir === page ? 'aria-current="page"' : ''}>${label}</a>`).join('')}</nav>${contact}<div class="session"><span>${esc(identity())}</span>${btn(state.viewer.role === 'viewer' ? '대회 로그인' : '로그아웃', state.viewer.role === 'viewer' ? 'open-login' : 'logout')}</div></div>`;
   document.querySelectorAll('[data-auction-link]').forEach(link => { link.hidden = state.viewer.role === 'viewer'; });
   $('header').className = 'site-header'; $('header').innerHTML = markup;
 }
@@ -203,6 +207,35 @@ function updateClocks() {
   });
   if ($('#auction-progress') && state.auction.deadline) $('#auction-progress').style.width = Math.max(0, Math.min(100, (state.auction.deadline - now()) / ((state.auction.amount ? 10 : 20) * 1000) * 100)) + '%';
 }
+const scrollReveal = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    entry.target.classList.remove('reveal-pending');
+    scrollReveal.unobserve(entry.target);
+  }
+}, { rootMargin: '0px 0px -24px 0px' }) : null;
+
+function prepareScrollReveal() {
+  if (!scrollReveal) return;
+  scrollReveal.disconnect();
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('main > section, #app > section').forEach(section => {
+    if (reducedMotion || section.getBoundingClientRect().top < window.innerHeight) {
+      section.classList.remove('reveal-pending');
+      return;
+    }
+    section.classList.add('scroll-reveal', 'reveal-pending');
+    scrollReveal.observe(section);
+  });
+}
+document.addEventListener('focusin', event => {
+  const section = event.target.closest('.reveal-pending');
+  if (section) {
+    section.classList.remove('reveal-pending');
+    scrollReveal?.unobserve(section);
+  }
+});
+
 function render() {
   const active = document.activeElement, activeId = active?.id, selection = active?.selectionStart;
   const values = new Map([...document.querySelectorAll('#app input[id],#app select[id],#app textarea[id]')].map(el => [el.id, el.value]));
@@ -217,6 +250,7 @@ function render() {
     if (typeof selection === 'number' && ['text','search'].includes(el.type)) el.setSelectionRange(selection, selection);
   }
   updateClocks();
+  prepareScrollReveal();
 }
 function openDialog(title, content) {
   const dialog = $('#dialog');
