@@ -118,6 +118,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .spotlight-radial {
       background: linear-gradient(90deg, rgba(8, 13, 32, 0.93) 0%, rgba(8, 13, 32, 0.78) 42%, rgba(8, 13, 32, 0.38) 100%);
     }
+    .hero-chat {
+      line-height: 1.5;
+      text-shadow: 0 1px 2px #080d20, 0 0 5px #080d20;
+    }
     @media (max-width: 760px) {
       .arena-grid-bg { background-position: center; }
       .spotlight-radial { background: rgba(8, 13, 32, 0.78); }
@@ -175,69 +179,26 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </header>
 
   <main class="flex-1">
+    <h1 class="sr-only">전낳대 SEASON 1</h1>
     <!-- Hero Section -->
     <section class="relative overflow-hidden border-b border-gold-rule arena-grid-bg">
       <div class="spotlight-radial">
-        <div class="max-w-[1440px] mx-auto px-gutter-md lg:px-gutter-xl py-section lg:py-16">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
-            <!-- Left Copy & CTAs -->
-            <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
-              <div class="flex flex-wrap items-center gap-gutter-sm">
-                <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-sm py-gutter-xs rounded-sm bg-primary-container text-on-primary-container border border-gold-rule">
-                  전준영이 낳은 대회 · SEASON 1
-                </span>
-                <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-sm py-gutter-xs rounded-sm bg-surface-container text-on-surface-variant border border-outline-variant">
-                  지인 친선 리그 오브 레전드 토너먼트
-                </span>
-              </div>
-
-              <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile lg:text-display-lg text-on-surface text-balance">
-                우리끼리, 제대로 한 판.
-              </h1>
-
-              <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">
-                친한 친구들이 한자리에 모여 포인트 경매로 직접 팀을 꾸리고, 방송 무대처럼 모의 밴픽까지 치르는 친선 대회입니다. 이름은 유쾌하지만 승부만큼은 진지하게 준비했습니다.
-              </p>
-
-              <!-- Metadata Bar -->
-              <dl class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md bg-surface-container border border-outline-variant rounded-md p-gutter-md">
-                <div class="flex flex-col gap-gutter-xs">
-                  <dt data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">주최자</dt>
-                  <dd data-design-text-token="title-md" class="font-title text-title-md text-on-surface"><button type="button" data-action="organizer-contact">전준영</button></dd>
-                </div>
-                <div class="flex flex-col gap-gutter-xs">
-                  <dt data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">시즌</dt>
-                  <dd data-design-text-token="title-md" class="font-title text-title-md text-primary">SEASON 1</dd>
-                </div>
-                <div class="flex flex-col gap-gutter-xs">
-                  <dt data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">대회 일정</dt>
-                  <dd data-design-text-token="title-md" class="font-title text-title-md text-on-surface">일정 미정</dd>
-                </div>
-                <div class="flex flex-col gap-gutter-xs">
-                  <dt data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">모집 규모</dt>
-                  <dd data-design-text-token="title-md" class="font-title text-title-md text-on-surface">모집 인원 미정</dd>
-                </div>
-              </dl>
-
-              <!-- Primary & Secondary Actions -->
-              <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
-                <!-- COMPONENT: button-primary -->
-
-                <!-- COMPONENT: button-secondary -->
-              </div>
-            </div>
-
-            <!-- Right Emblem Showcase -->
-            <div class="lg:col-span-5 flex justify-center">
-              <div class="bg-surface-container-low border border-gold-rule rounded-md p-gutter-xl flex flex-col items-center gap-gutter-md w-full max-w-md">
-                <img src="/public/images/jeonnatdae-season1.png" alt="전준영이 낳은 대회 SEASON 1 공식 엠블럼" class="w-64 sm:w-80 h-auto object-contain">
-                <div class="w-full border-t border-outline pt-gutter-md flex items-center justify-between text-on-surface-variant">
-                  <span data-design-text-token="label-sm" class="font-label text-label-sm">공식 대회 엠블럼</span>
-                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">전낳대 SEASON 1</span>
-                </div>
-              </div>
-            </div>
-          </div>
+        <div class="max-w-[1440px] mx-auto px-gutter-md lg:px-gutter-xl py-section lg:py-16 grid lg:grid-cols-2 items-center gap-gutter-xl">
+          <img src="/public/images/jeonnatdae-season1.png" alt="전준영이 낳은 대회 SEASON 1 공식 엠블럼" class="block w-64 sm:w-80 max-w-full h-auto object-contain">
+          <section aria-labelledby="hero-chat-title" class="border-l border-gold-rule pl-gutter-md lg:pl-gutter-lg">
+            <h2 id="hero-chat-title" class="sr-only">팀 채팅</h2>
+            <ul class="hero-chat space-y-1 text-body-md sm:text-body-lg text-on-surface">
+              <li><span class="text-blue-side-text">[팀] 정글인권말살 (리 신):</span> 준영아 전낳대 뭐 하는 대회임?</li>
+              <li><span class="text-primary">[팀] 천마검성 쩐쭈녕 (아리):</span> 우리끼리 롤 대회 여는 거임. 팀장들이 포인트 경매로 팀원 뽑아.</li>
+              <li><span class="text-blue-side-text">[팀] 제발 좀 아 진짜 (이즈리얼):</span> 나 누구랑 같은 팀 될지 경매 끝나야 아는 거네 ㅋㅋ</li>
+              <li><span class="text-primary">[팀] 천마검성 쩐쭈녕 (아리):</span> ㅇㅇ 경기 전에 모의 밴픽도 해볼 수 있어. 참가 신청은 구글폼으로 하면 됨.</li>
+              <li><span class="text-blue-side-text">토끼는 야옹야옹 (피즈)</span>님이 적이 사라졌다고 알림</li>
+              <li><span class="text-blue-side-text">토끼는 야옹야옹 (피즈)</span>님이 적이 사라졌다고 알림</li>
+              <li><span class="text-blue-side-text">토끼는 야옹야옹 (피즈)</span>님이 적이 사라졌다고 알림</li>
+              <li><span class="text-blue-side-text">[팀] 토끼는 야옹야옹 (피즈):</span> 정글 갱 안 오냐?</li>
+              <li><span class="text-blue-side-text">토끼는 야옹야옹 (피즈)</span>님이 <span class="text-blue-side-text">정글인권말살 (리 신)</span>을 지목</li>
+            </ul>
+          </section>
         </div>
       </div>
     </section>
@@ -362,7 +323,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-gutter-md">
             <header class="flex items-center justify-between border-b border-outline pb-gutter-sm">
               <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">주최자 안내</h2>
-              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">전준영</span>
+              <button type="button" data-action="organizer-contact" data-design-text-token="label-sm" class="font-label text-label-sm text-primary hover:underline">전준영</button>
             </header>
             <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface leading-relaxed text-pretty">
               상세 경기 일정, 최종 참가 인원, 경매 세부 규정은 참가 의사를 모은 뒤 별도로 공지할 예정입니다.

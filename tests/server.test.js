@@ -138,6 +138,15 @@ test('관전자에게 경매 데이터가 노출되지 않고 운영자만 참�
   assert.equal(saved.value.players[0].name, '정연성');
   assert.equal(saved.value.players[0].wins, 42);
   assert.equal((await call('/api/action', { ...update, payload: { ...update.payload, losses: -1 } }, adminCookie)).status, 400);
+  const details = { ...update, payload: { ...update.payload, nickname: 'Edited#KR1', tier: '골드 II', position: 'MID', secondary: 'TOP', availability: '주말' } };
+  const edited = await call('/api/action', details, adminCookie);
+  assert.equal(edited.status, 200);
+  const { nickname, tier, position, availability } = edited.value.players[0];
+  assert.deepEqual({ nickname, tier, position, availability }, { nickname: 'Edited#KR1', tier: '골드 II', position: 'MID', availability: '주말' });
+  assert.equal(edited.value.teams[0].initialPoints, 2500);
+  assert.equal(edited.value.teams[0].points, 2500);
+  assert.equal((await call('/api/action', { type: 'publish-order' }, adminCookie)).status, 200);
+  assert.equal((await call('/api/action', { ...details, payload: { ...details.payload, position: 'ADC' } }, adminCookie)).status, 409);
 });
 
 test('폼 응답 중복을 제거하고 운영자가 수락한 뒤에만 공개한다', async t => {
