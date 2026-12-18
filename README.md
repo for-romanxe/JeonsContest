@@ -69,4 +69,15 @@ Node 내장 테스트로 경매 시간·포인트·중복 포지션·스왑 마�
 
 대회 홈 상단은 [소환사의 협곡 전경 이미지](https://cdn.vox-cdn.com/uploads/chorus_asset/file/7164879/Big%20League%20Map.jpg)를 배경으로 사용한다. 이미지 제공 경로는 Vox CDN이며 원작 게임은 Riot Games의 League of Legends다.
 
-참가 신청은 별도의 Google Forms로 진행한다. 운영자는 참가자 정보 화면에서 이름과 시즌 승패를 입력할 수 있으며 Riot 전적 자동 연동은 별도 구축이 필요하다. 주최자 연락처는 기본값으로 표시되며 `ORGANIZER_INSTAGRAM`, `ORGANIZER_PHONE` 환경변수로 변경할 수 있다.
+참가 신청은 별도의 Google Forms로 진행한다. 운영자는 참가자 정보 화면에서 대기 중인 신청을 검토하고 수락한다. 시즌 승패는 운영자가 입력할 수 있으며 Riot 전적 자동 연동은 별도 구축이 필요하다. 주최자 연락처는 기본값으로 표시되며 `ORGANIZER_INSTAGRAM`, `ORGANIZER_PHONE` 환경변수로 변경할 수 있다.
+
+
+## 구글폼 응답 연결
+
+폼 편집 화면에서 응답 시트를 연결한다. Google Sheets API가 활성화된 프로젝트의 서비스 계정 이메일에 응답 시트 **보기 권한**을 부여한다. 시트는 비공개로 유지한다.
+
+- `FORM_RESPONSE_SHEET_ID`에 응답 스프레드시트 ID를 설정한다.
+- `FORM_RESPONSE_RANGE`에 헤더를 포함한 응답 범위를 설정한다. 예를 들어 `'설문지 응답 1'!A:Z`를 사용할 수 있다.
+- `FORM_GOOGLE_CREDENTIALS_FILE`에 서버의 서비스 계정 JSON 파일 경로를 설정한다. JSON 파일은 저장소 외부에 둔다.
+
+서버가 시작할 때와 이후 30초 간격으로 응답을 읽는다. 운영자 화면에서도 새 응답을 가져올 수 있다. 같은 응답은 한 번만 표시하며, 수락한 신청자는 참가자 명단에 추가한다. 폼에서 받은 전화번호는 웹사이트 데이터에 저장하지 않는다.

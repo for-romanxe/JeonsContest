@@ -37,7 +37,7 @@ async function request(url, data) {
 }
 async function act(type, payload = {}) {
   const next = await request('/api/action', { type, payload });
-  state = { ...next, tierPoints: state.tierPoints }; offset = next.serverNow - Date.now(); render();
+  state = { ...next, tierPoints: state.tierPoints, formSyncReady: state.formSyncReady, organizer: state.organizer }; offset = next.serverNow - Date.now(); render();
 }
 function identity() {
   if (state.viewer.role === 'player') return player(state.viewer.playerId)?.nickname || '선수';
@@ -79,9 +79,23 @@ function priorityText() {
 function renderHome() {
   $('#home-status').innerHTML = `<div class="notice"><strong>체험용 예시 · 일정 미정 · 모집 인원 미정</strong><br>팀장 티어에 따라 2,000~2,500P 지급 · 50P 단위 입찰 · 20초 최초 대기 / 추가 입찰 10초 · 경매 종료 후 20분 라인 스왑</div><div class="actions" style="margin:18px 0">${btn('운영 규칙 보기', 'open-rules')}${isAdmin() ? btn('팀장 PIN 관리', 'open-pins') : ''}<a class="btn" href="/teams/Teams.html">팀 명단 확인</a><a class="btn" href="/schedule/Schedule.html">일정 달력</a><a class="btn" href="/results/Results.html">경기 결과</a></div>${teamCards()}`;
 }
+function formApplications() {
+  const pending = (state.applications || []).filter(application => !application.playerId);
+  const items = pending.map(application => `<div class="application row between">
+    <div><strong>${esc(application.name)}</strong> / ${esc(application.nickname)}
+      <p class="muted">${esc(application.timestamp)} · ${esc(application.position)} · 팀장 지원 ${esc(application.captain || '미기재')}</p>
+    </div>${btn('검토 후 수락', 'review-application', state.auction.status !== 'setup', false, `data-id="${application.id}"`)}
+  </div>`).join('');
+  return panel('구글폼 신청자 · 승인 대기', `
+    <div class="actions">${btn('응답 새로 가져오기', 'sync-applications', !state.formSyncReady)}</div>
+    ${state.formSyncReady ? '' : '<p class="muted">구글폼 응답 시트 연결 대기 중</p>'}
+    ${items || '<p class="muted">승인 대기 중인 신청이 없습니다.</p>'}`);
+}
+
 function renderParticipants() {
-  const list = state.players.filter(p => ((p.name || '').toLowerCase().includes(ui.search.toLowerCase()) || p.nickname.toLowerCase().includes(ui.search.toLowerCase()) ) && (!ui.position || p.position === ui.position));
-  $('#app').innerHTML = heading('참가자 정보', '팀장 지원 시 티어별 경매 포인트를 지급합니다. 예시 참가자 20명으로 대회 흐름을 체험하세요.') +
+  const list = state.players.filter(p => p.approved && ((p.name || '').toLowerCase().includes(ui.search.toLowerCase()) || p.nickname.toLowerCase().includes(ui.search.toLowerCase()) ) && (!ui.position || p.position === ui.position));
+  $('#app').innerHTML = heading('참가자 정보', '운영진이 참가를 확정한 명단입니다.') +
+    (isAdmin() ? formApplications() : '') +
     `<section class="panel stack"><div class="row">${field('닉네임 검색', 'player-search', input('player-search', 'search', `value="${esc(ui.search)}" placeholder="닉네임#태그"`))}${field('포지션', 'position-filter', select('position-filter', '<option value="">전체</option>' + positionOptions(ui.position)))}<span class="muted">표시 ${list.length}명</span></div><div class="table-wrap"><table><thead><tr><th>닉네임</th><th>티어</th><th>주 / 부 포지션</th><th>지원 구분</th><th>팀 / 승인 상태</th><th>참가 가능 시간</th></tr></thead><tbody>${list.map(p => `<tr><td>${playerLabel(p)}</td><td>${esc(p.tier)}</td><td>${pos[p.position]} / ${pos[p.secondary]}</td><td>${p.kind === 'captain' ? '팀장' : '선수'}</td><td>${!p.approved ? '<span class="gold">승인 대기</span>' : esc(teamName(p.teamId))}</td><td>${esc(p.availability)}</td></tr>`).join('')}</tbody></table></div></section>` +
     (isAdmin() ? panel('참가자 정보 수정', `<form id="player-info-form" class="form-grid">${field('참가자', 'info-player', select('info-player', options(state.players.map(p => [p.id, p.nickname]))))}${field('이름', 'info-name', input('info-name','text','required maxlength="50"'))}${field('이번 시즌 승리', 'info-wins', input('info-wins','number','min="0" max="9999" placeholder="미등록"'))}${field('이번 시즌 패배', 'info-losses', input('info-losses','number','min="0" max="9999" placeholder="미등록"'))}<button class="btn primary full">참가자 정보 저장</button></form>`) : '') +
     (isAdmin() ? panel('참가 승인', state.players.filter(p => !p.approved).map(p => `<div class="application row between"><span>${esc(p.nickname)} · ${p.kind === 'captain' ? '팀장 지원 · ' + state.tierPoints[p.tier] + 'P' : '선수 지원'}</span>${btn('승인', 'approve', false, false, `data-id="${p.id}"`)}</div>`).join('') || '<p class="muted">승인 대기 중인 참가자가 없습니다.</p>') : '') +
@@ -212,9 +226,6 @@ function openDialog(title, content) {
   dialog.innerHTML = `<button class="btn small dialog-close" type="button" data-action="close-dialog" aria-label="닫기">닫기</button><h2>${title}</h2>${content}<p class="error" id="dialog-error" role="alert"></p>`;
   dialog.showModal();
 }
-function openRegister() {
-  openDialog('참가 신청', `<form id="register-form" class="form-grid">${field('롤 닉네임#태그', 'reg-nickname', input('reg-nickname', 'text', 'required maxlength="50" placeholder="닉네임#KR1"'))}${field('지원 구분', 'reg-kind', select('reg-kind', '<option value="player">선수</option><option value="captain">팀장</option>'))}${field('현재 티어', 'reg-tier', select('reg-tier', tierOptions('골드 II')))}<p class="muted">팀장 지원 시 위 티어 기준으로 초기 포인트를 지급합니다. 지급표 외 티어는 운영자에게 문의하세요.</p>${field('주 포지션', 'reg-position', select('reg-position', positionOptions('TOP')))}${field('부 포지션', 'reg-secondary', select('reg-secondary', positionOptions('JGL')))}${field('참가 가능 시간', 'reg-availability', input('reg-availability','text','required maxlength="120" placeholder="예: 주말 저녁 8시 이후"'))}<button class="btn primary full">참가 신청 · 승인 요청</button></form>`);
-}
 document.addEventListener('click', async event => {
   const button = event.target.closest('[data-action]');
   if (!button || button.disabled) return;
@@ -233,7 +244,30 @@ document.addEventListener('click', async event => {
     else if (action === 'open-login') openDialog('대회 로그인', `<form id="login-form" class="stack">${field('로그인 구분', 'login-role', select('login-role','<option value="captain">팀장</option><option value="player">선수</option><option value="admin">운영자</option>'))}${field('팀장 소속 팀', 'login-team', select('login-team', teamOptions()))}<div id="login-player-field" hidden>${field('선수 닉네임', 'login-player', select('login-player', options(state.players.filter(p => p.approved && p.kind === 'player').map(p => [p.id, p.nickname]))))}</div>${field('PIN', 'login-pin', input('login-pin','password','required inputmode="numeric" autocomplete="current-password" minlength="6" maxlength="12"'))}<p class="muted">팀장과 선수는 운영자에게 PIN을 전달받으세요. 관전에는 로그인이 필요하지 않습니다.</p><button class="btn primary">로그인</button></form>`);
     else if (action === 'close-dialog') $('#dialog').close();
     else if (action === 'logout') { await request('/api/logout',{}); ui.privateBans = { BLUE: [], RED: [] }; ui.selected = null; await refresh(true); }
-    else if (action === 'open-register') openRegister();
+    else if (action === 'sync-applications') {
+      const result = await request('/api/sync-applications', {});
+      await refresh(true);
+      toast('새 신청 ' + result.added + '건을 가져왔습니다.');
+    } else if (action === 'review-application') {
+      const application = state.applications.find(item => item.id === button.dataset.id);
+      const nickname = application.nickname.match(/[^#\n/;,]+#[A-Za-z0-9가-힣]+/)?.[0].trim() || application.nickname;
+      const ranked = application.playingRank || application.rank;
+      const positionIds = application.position.split(/[/,\n]/).map(part =>
+        Object.entries(pos).find(([, label]) => part.trim().startsWith(label))?.[0]);
+      const captain = /^(예|네|지원합니다|지원함)(?:\s|$|[.!])/.test(application.captain);
+      const placeholder = '<option value="">선택</option>';
+      openDialog('참가 신청 검토', `<form id="application-form" data-id="${application.id}" class="form-grid">
+        <p class="muted full">${esc(application.name)} · 신청 티어 ${esc(ranked)}<br>
+        희망 포지션 ${esc(application.position)} · 팀장 지원 ${esc(application.captain || '미기재')}<br>
+        참가 의사 ${esc(application.availability || '미기재')}</p>
+        ${field('롤 닉네임#태그', 'application-nickname', input('application-nickname', 'text', `required maxlength="50" value="${esc(nickname)}"`))}
+        ${field('티어', 'application-tier', select('application-tier', placeholder + tierOptions(Object.keys(state.tierPoints).find(tier => ranked.startsWith(tier)))))}
+        ${field('주 포지션', 'application-position', select('application-position', placeholder + positionOptions(positionIds[0])))}
+        ${field('부 포지션', 'application-secondary', select('application-secondary', placeholder + positionOptions(positionIds[1])))}
+        ${field('참가 구분', 'application-kind', select('application-kind', options([['player', '선수'], ['captain', '팀장']], captain ? 'captain' : 'player')))}
+        ${field('팀 이름 (팀장 확정 시)', 'application-team', input('application-team', 'text', 'maxlength="30"'))}
+        <button class="btn primary full">수락하고 참가 확정</button></form>`);
+    }
     else if (action === 'approve') {
       const p = player(button.dataset.id);
       if (p.kind === 'captain') openDialog('팀장 승인', `<form id="approve-form" data-player="${p.id}" class="stack"><p>${esc(p.nickname)} · 초기 ${state.tierPoints[p.tier]}P</p>${field('팀 이름', 'approve-team', input('approve-team','text','required maxlength="30"'))}<button class="btn primary">팀장 승인 및 팀 생성</button></form>`);
@@ -314,9 +348,14 @@ document.addEventListener('submit', async e => {
       await act('update-player-info', { playerId: value('info-player'), name: value('info-name'), wins: wins === '' ? null : Number(wins), losses: losses === '' ? null : Number(losses) });
       toast('참가자 정보를 저장했습니다.');
     }
-    else if (form.id === 'register-form') {
-      await act('register',{nickname:value('reg-nickname'),kind:value('reg-kind'),tier:value('reg-tier'),position:value('reg-position'),secondary:value('reg-secondary'),availability:value('reg-availability')});
-      $('#dialog').close(); toast('참가 신청이 접수되었습니다. 운영자 승인을 기다려주세요.');
+    else if (form.id === 'application-form') {
+      await act('approve-application', {
+        applicationId: form.dataset.id, nickname: value('application-nickname'), tier: value('application-tier'),
+        position: value('application-position'), secondary: value('application-secondary'),
+        kind: value('application-kind'), teamName: value('application-team')
+      });
+      $('#dialog').close();
+      toast('대회 참가가 확정되었습니다.');
     } else if (form.id === 'approve-form') {await act('approve',{playerId:form.dataset.player,teamName:value('approve-team')});$('#dialog').close();toast('팀장과 팀을 등록했습니다.');}
     else if (form.id === 'bid-form') {await act('bid',{amount:Number(value('bid-amount')),playerId:state.auction.order[state.auction.index]});ui.bid=null;render();toast('입찰이 접수되었습니다.');}
     else if (form.classList.contains('swap-form')) {await act('swap',{teamId:form.dataset.team,firstId:value('first-'+form.dataset.team),secondId:value('second-'+form.dataset.team)});toast('두 선수의 포지션을 교환했습니다.');}

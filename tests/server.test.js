@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { parseFormResponses } from '../lib/form-responses.js';
 import { createApp } from '../server.js';
 import { champions } from '../lib/tournament.js';
 
 const pin = '836291';
-async function fixture(t, clock) {
+async function fixture(t, clock, responseReader) {
   const dir = mkdtempSync(path.join(tmpdir(),'jeonscontest-test-'));
-  const server = createApp({ dataDir:dir,adminPin:pin, clock });
+  const server = createApp({ dataDir:dir,adminPin:pin, clock, responseReader });
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   t.after(async()=>{await new Promise(resolve=>server.close(resolve));rmSync(dir,{recursive:true,force:true});});
   const base='http://127.0.0.1:'+server.address().port;
@@ -137,4 +138,26 @@ test('관전자에게 경매 데이터가 노출되지 않고 운영자만 참�
   assert.equal(saved.value.players[0].name, '정연성');
   assert.equal(saved.value.players[0].wins, 42);
   assert.equal((await call('/api/action', { ...update, payload: { ...update.payload, losses: -1 } }, adminCookie)).status, 400);
+});
+
+test('폼 응답 중복을 제거하고 운영자가 수락한 뒤에만 공개한다', async t => {
+  const records = parseFormResponses([
+    ['타임스탬프', '이름(성함)', '전화번호', '현 티어/최고 티어 (본인 명의 기준)', '현 티어 (실제 자신이 이용하는 아이디)', '본캐 닉네임(태그)', '희망 본 포지션 / 부 포지션', '팀장 지원', '참가 의사'],
+    ['2026-12-18', '모의신청자', '010-0000-0000', '골드 II', '', 'NewPlayer#KR1', '탑 / 미드', '아니오', '참가 동의']
+  ]);
+  assert.equal(records.length, 1);
+  assert.ok(!JSON.stringify(records).includes('010-0000-0000'));
+  const { call, adminCookie } = await fixture(t, undefined, async () => records);
+  assert.equal((await call('/api/sync-applications', {}, adminCookie)).value.added, 0);
+  assert.equal((await call('/api/state', undefined, adminCookie)).value.applications.length, 1);
+  assert.equal((await call('/api/state')).value.applications, undefined);
+  const approval = {
+    type: 'approve-application',
+    payload: { applicationId: records[0].id, nickname: 'NewPlayer#KR1', tier: '골드 II', position: 'TOP', secondary: 'MID', kind: 'player' }
+  };
+  assert.equal((await call('/api/action', approval)).status, 403);
+  assert.equal((await call('/api/action', approval, adminCookie)).status, 200);
+  assert.equal((await call('/api/action', approval, adminCookie)).status, 409);
+  const registered = (await call('/api/state')).value.players.find(player => player.nickname === 'NewPlayer#KR1');
+  assert.deepEqual([registered.name, registered.approved], ['모의신청자', true]);
 });

@@ -1,3 +1,4 @@
+import { createResponseReader } from './lib/form-responses.js';
 import { addDemoRecords } from './lib/demo.js';
 import http from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync } from 'node:fs';
@@ -18,7 +19,7 @@ function atomicJson(file, value) {
   renameSync(file + '.tmp', file);
 }
 
-export function createApp({ dataDir = path.join(root, '.data'), adminPin, initialState, clock = Date.now } = {}) {
+export function createApp({ dataDir = path.join(root, '.data'), adminPin, initialState, responseReader, clock = Date.now } = {}) {
   mkdirSync(dataDir, { recursive: true, mode: 0o700 });
   const stateFile = path.join(dataDir, 'tournament.json'), authFile = path.join(dataDir, 'auth.json');
   let state = initialState || readJson(stateFile) || createState();
@@ -38,6 +39,24 @@ export function createApp({ dataDir = path.join(root, '.data'), adminPin, initia
   atomicJson(authFile, auth);
   const sessions = new Map(), attempts = new Map();
   const save = () => atomicJson(stateFile, state);
+  let activeSync;
+  function syncResponses() {
+    activeSync ??= responseReader().then(records => {
+      const seen = new Set((state.applications || []).map(record => record.id));
+      const added = records.filter(record => {
+        if (seen.has(record.id)) return false;
+        seen.add(record.id);
+        return true;
+      });
+      if (added.length) {
+        state.applications = [...(state.applications || []), ...added];
+        state.version++;
+        save();
+      }
+      return added.length;
+    }).finally(() => { activeSync = undefined; });
+    return activeSync;
+  }
   const session = req => {
     const token = (req.headers.cookie || '').split(';').map(x => x.trim()).find(x => x.startsWith('jeons_session='))?.slice(14);
     const entry = sessions.get(token);
@@ -68,6 +87,7 @@ export function createApp({ dataDir = path.join(root, '.data'), adminPin, initia
             view.teams.forEach(team => { delete team.points; delete team.initialPoints; delete team.reservedPoints; delete team.availablePoints; });
             view.players.forEach(player => { delete player.price; });
           }
+          if (actor.role === 'admin') view.formSyncReady = Boolean(responseReader);
           return json(res, 200, view);
         }
         ensure(req.method === 'POST', '지원하지 않는 요청입니다.', 405);
@@ -112,7 +132,14 @@ export function createApp({ dataDir = path.join(root, '.data'), adminPin, initia
           atomicJson(authFile, auth);
           return json(res, 200, { ok: true });
         }
+        if (url.pathname === '/api/sync-applications') {
+          ensure(actor.role === 'admin', '운영자만 신청을 가져올 수 있습니다.', 403);
+          ensure(responseReader, '구글폼 응답 시트를 먼저 연결하세요.', 503);
+          try { return json(res, 200, { added: await syncResponses() }); }
+          catch { return json(res, 502, { error: '응답 시트 연결에 실패했습니다. 서버의 시트 설정과 읽기 권한을 확인하세요.' }); }
+        }
         if (url.pathname === '/api/action') {
+          ensure(p.type !== 'register', '참가 신청은 구글폼에서 접수합니다.', 403);
           if (p.type === 'redraft') {
             ensure(actor.role === 'admin', '운영자만 리밴픽할 수 있습니다.', 403);
             ensure(validPin(p.payload?.pin, auth.admin), '운영자 PIN을 다시 확인하세요.', 403);
@@ -147,12 +174,20 @@ export function createApp({ dataDir = path.join(root, '.data'), adminPin, initia
   const timer = setInterval(() => { if (tick(state, clock())) save(); }, 250);
   timer.unref();
   const server = http.createServer(handler);
-  server.on('close', () => clearInterval(timer));
+  const runSync = () => syncResponses().catch(() => console.warn('구글폼 응답 시트 동기화 실패'));
+  const syncTimer = responseReader ? setInterval(runSync, 30000) : undefined;
+  if (responseReader) server.once('listening', runSync);
+  server.on('close', () => { clearInterval(timer); clearInterval(syncTimer); });
   return server;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT || 3000), host = process.env.HOST || '127.0.0.1';
-  const server = createApp({ dataDir: process.env.DATA_DIR || undefined, adminPin: process.env.ADMIN_PIN });
+  const responseReader = createResponseReader({
+    sheetId: process.env.FORM_RESPONSE_SHEET_ID,
+    range: process.env.FORM_RESPONSE_RANGE,
+    credentialsFile: process.env.FORM_GOOGLE_CREDENTIALS_FILE
+  });
+  const server = createApp({ dataDir: process.env.DATA_DIR || undefined, adminPin: process.env.ADMIN_PIN, responseReader });
   server.listen(port, host, () => console.log('전낳대: http://' + host + ':' + port));
 }
