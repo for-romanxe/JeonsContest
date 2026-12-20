@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createState, applyAction, tick, publicState, tierPoints, champions, currentGame, currentStep, forbidden, priority } from '../lib/tournament.js';
+import { createState, applyAction, tick, publicState, tierPoints, champions, currentGame, currentStep, forbidden, priority, auctionOrder } from '../lib/tournament.js';
 
 const admin = { role: 'admin' };
 const captain = teamId => ({ role: 'captain', teamId });
 const at = 1800000000000;
 const action = (s, type, p = {}, actor = admin, time = at) => applyAction(s, type, {
-  ...(type === 'bid' ? { playerId: s.auction.order[s.auction.index] } : {}),
+  ...(type === 'bid' ? { playerId: auctionOrder(s)[s.auction.index] } : {}),
   ...(['private-bans', 'draft-choice'].includes(type) ? { gameId: currentGame(s)?.id, step: currentGame(s)?.actions.length } : {}),
   ...p
 }, actor, time);
@@ -14,7 +14,7 @@ function running() {
   const s = createState({ demo: true }); action(s, 'publish-order'); action(s, 'start-auction'); return s;
 }
 function buyer(s) {
-  const position = s.players.find(p => p.id === s.auction.order[s.auction.index]).position;
+  const position = s.players.find(p => p.id === auctionOrder(s)[s.auction.index]).position;
   return s.teams.find(t => !s.players.some(p => p.teamId === t.id && p.position === position));
 }
 function series(mode = 'private') {
@@ -79,9 +79,16 @@ test('최초 20초 무입찰 시 유찰하며 재시작 후에도 기한을 연�
   assert.equal(s.auction.index,2);
   assert.deepEqual(s.auction.passed,order.slice(0,2));
   tick(s,at+16*20000);
-  assert.equal(s.auction.status,'finished');
-  assert.equal(s.auction.swapDeadline,at+16*20000+20*60000);
+  assert.equal(s.auction.status,'running');
+  assert.equal(s.auction.round,2);
+  assert.equal(s.auction.index,0);
+  assert.equal(s.auction.deadline,at+17*20000);
+  assert.equal(s.auction.swapDeadline,null);
   assert.equal(s.auction.passed.length,16);
+  assert.deepEqual(s.auction.order,order);
+  const restored=structuredClone(s);
+  tick(restored,at+17*20000-1);
+  assert.equal(restored.auction.deadline,at+17*20000);
 });
 test('20분 스왑 마감과 팀별 권한을 검사한다', () => {
   const s=createState({ demo: true }), member=s.players.find(p=>p.kind==='player'&&p.position==='TOP');
@@ -95,11 +102,57 @@ test('20분 스왑 마감과 팀별 권한을 검사한다', () => {
   assert.throws(()=>action(s,'swap',p,captain('team-0'),at+1200000),/시간이 끝났/);
   assert.throws(()=>action(s,'start-tournament',{},admin,at+1200000),/5인 명단/);
 });
-test('잔여 포인트 동률을 임의로 해결하지 않는다', () => {
+test('잔여 포인트 공동 1위는 팀장 티어가 더 낮은 팀이 우선한다', () => {
   const s=createState({ demo: true });s.auction.status='finished';s.teams.forEach(t=>t.points=500);
-  assert.equal(priority(s).status,'tie');
+  assert.deepEqual(priority(s),{status:'decided',teamIds:['team-3'],reason:'captain-tier'});
+  s.players.find(p=>p.id==='captain-2').tier='골드 III';
+  assert.deepEqual(priority(s),{status:'decided',teamIds:['team-2'],reason:'captain-tier'});
+  s.players.find(p=>p.id==='captain-2').tier='골드 II';
+  assert.deepEqual(priority(s),{status:'tie',teamIds:['team-2','team-3'],reason:'same-captain-tier'});
   s.teams[2].points=550;
   assert.deepEqual(priority(s),{status:'decided',teamIds:['team-2']});
+});
+
+test('유찰 선수만 같은 순서로 반복하고 포인트를 보존하며 최종 낙찰 후 스왑을 시작한다', () => {
+  const s=createState({demo:true});
+  s.teams=s.teams.slice(0,2);
+  const first=s.players.find(p=>p.kind==='player'&&p.position==='TOP');
+  const second=s.players.find(p=>p.kind==='player'&&p.position==='SUP');
+  s.players=s.players.filter(p=>['captain-0','captain-1',first.id,second.id].includes(p.id));
+  action(s,'publish-order');s.auction.order=[first.id,second.id];
+  const original=[...s.auction.order];
+  action(s,'start-auction');
+  tick(s,at+20000);
+  action(s,'bid',{amount:50},captain('team-0'),at+20000);
+  tick(s,at+30000);
+  assert.equal(s.auction.round,2);
+  assert.deepEqual(auctionOrder(s),[first.id]);
+  assert.equal(s.teams[0].points,s.teams[0].initialPoints-50);
+  assert.equal(s.auction.swapDeadline,null);
+  tick(s,at+50000);
+  assert.equal(s.auction.round,3);
+  assert.equal(s.teams[0].points,s.teams[0].initialPoints-50);
+  assert.throws(()=>action(s,'bid',{amount:50,round:2},captain('team-1'),at+50000),/회차/);
+  action(s,'bid',{amount:150,round:3},captain('team-1'),at+50000);
+  tick(s,at+60000);
+  assert.equal(first.teamId,'team-1');
+  assert.equal(s.auction.status,'finished');
+  assert.deepEqual(s.auction.passed,[]);
+  assert.deepEqual(s.auction.order,original);
+  assert.equal(s.auction.swapDeadline,at+60000+1200000);
+  assert.deepEqual(priority(s),{status:'decided',teamIds:['team-1'],reason:'captain-tier'});
+});
+
+test('장기간 입찰 없는 반복 경매도 현재 회차와 마감 시각으로 복구한다', () => {
+  const s=running();const original=[...s.auction.order];
+  tick(s,at+7*24*60*60*1000);
+  const expirations=7*24*60*60*1000/20000;
+  assert.equal(s.auction.round,Math.floor(expirations/original.length)+1);
+  assert.equal(s.auction.index,expirations%original.length);
+  assert.equal(s.auction.deadline,at+(expirations+1)*20000);
+  assert.equal(s.auction.passed.length,original.length);
+  assert(s.auction.history.length<100);
+  assert.deepEqual(s.auction.order,original);
 });
 test('비공개 밴은 자기 팀에만 전달하며 두 팀 확정 후 한 번에 공개한다', () => {
   const s=series(), blue=champions.slice(0,5).map(c=>c.id), red=champions.slice(2,7).map(c=>c.id);
@@ -153,7 +206,13 @@ test('일정과 결과를 검증하고 선수별 딜량·골드를 저장한다'
   const p={eventId:s.events.at(-1).id,scoreA:2,scoreB:1,stats:s.players.filter(x=>['team-0','team-1'].includes(x.teamId)).map(x=>({playerId:x.id,damage:25000,gold:15000}))};
   assert.throws(()=>action(s,'save-result',{...p,scoreB:2}),/스코어/);
   assert.throws(()=>action(s,'save-result',{...p,stats:[]}),/모든 선수/);
+  assert.throws(()=>action(s,'save-result',{...p,durationSeconds:-1}),/경기 시간/);
+  assert.throws(()=>action(s,'save-result',{...p,imageCount:1}),/모든 세트/);
+  p.durationSeconds=4500;
+  p.stats=p.stats.map(row=>({...row,kills:8,deaths:2,assists:10,cs:210}));
   action(s,'save-result',p);assert.equal(s.results[0].stats[0].damage,25000);
+  assert.equal(s.results[0].durationSeconds,4500);
+  assert.equal(s.results[0].stats[0].kills,8);
   assert.throws(()=>action(s,'save-result',p),/이미 결과/);
 });
 
