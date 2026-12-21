@@ -1,0 +1,40 @@
+app = "jeonscontest"
+primary_region = "nrt"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  HOST = "0.0.0.0"
+  PORT = "8080"
+  DATA_DIR = "/data"
+  COOKIE_SECURE = "1"
+  DEMO_MODE = "0"
+  FORM_GOOGLE_CREDENTIALS_FILE = "/run/google-credentials.json"
+
+[[files]]
+  guest_path = "/run/google-credentials.json"
+  secret_name = "GOOGLE_CREDENTIALS_BASE64"
+
+[[mounts]]
+  source = "jeonscontest_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "15s"
+    interval = "30s"
+    method = "GET"
+    timeout = "5s"
+    path = "/healthz"
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory = "512mb"

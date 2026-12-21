@@ -1,10 +1,13 @@
 import { createResponseReader } from './lib/form-responses.js';
 import { addDemoRecords } from './lib/demo.js';
 import { openStore, separateLiveState } from './lib/storage.js';
-import { createRankedReader } from './lib/riot.js';
 import { createBackup } from './lib/backups.js';
 import { addSeasonSchedule } from './lib/season-schedule.js';
+import { validateResultImages, aggregateResultImages } from './lib/result-images.js';
+import { createCodexResultReader } from './lib/codex-result-reader.js';
+import { createResultWorker } from './lib/result-worker.js';
 import http from 'node:http';
+import { isIP } from 'node:net';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -17,7 +20,9 @@ const hashPin = pin => {
   return { salt, hash: scryptSync(pin, salt, 32).toString('hex') };
 };
 const validPin = (pin, record) => typeof pin === 'string' && pin.length <= 100 && !!record && timingSafeEqual(scryptSync(pin, record.salt, 32), Buffer.from(record.hash, 'hex'));
-export function createApp({ dataDir = path.join(root, '.data'), demo = false, adminPin, initialState, responseReader, rankedReader, secureCookies = false, clock = Date.now } = {}) {
+export function createApp({ dataDir = path.join(root, '.data'), demo = false, adminPin, initialState, responseReader, resultImageReader, resultWorkerToken, secureCookies = false, trustFlyProxy = false, clock = Date.now } = {}) {
+  const resultWorker = resultWorkerToken ? createResultWorker(resultWorkerToken, { clock }) : null;
+  resultImageReader ||= resultWorker?.reader;
   mkdirSync(dataDir, { recursive: true, mode: 0o700 });
   const store = openStore(dataDir, demo);
   const saved = store.load('tournament');
@@ -47,6 +52,7 @@ export function createApp({ dataDir = path.join(root, '.data'), demo = false, ad
   store.save('auth', auth);
   createBackup(store, dataDir, demo);
   const sessions = store.sessions, attempts = new Map();
+  let imageAnalysisBusy = false;
   const save = next => { store.save('tournament', next); state = next; };
   const advanceClock = () => {
     const next = structuredClone(state);
@@ -76,13 +82,13 @@ export function createApp({ dataDir = path.join(root, '.data'), demo = false, ad
     return token ? sessions.get(token, clock()) || { role: 'viewer' } : { role: 'viewer' };
   };
   const json = (res, code, body, headers = {}) => {
-    res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers });
+    if (!res.headersSent) res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers });
     res.end(JSON.stringify(body));
   };
-  const body = async req => {
+  const body = async (req, limit = 65536) => {
     ensure((req.headers['content-type'] || '').startsWith('application/json'), 'JSON 요청만 허용합니다.', 415);
     const chunks = []; let bytes = 0;
-    for await (const chunk of req) { bytes += chunk.length; ensure(bytes <= 65536, '요청 내용이 너무 큽니다.', 413); chunks.push(chunk); }
+    for await (const chunk of req) { bytes += chunk.length; ensure(bytes <= limit, '요청 내용이 너무 큽니다.', 413); chunks.push(chunk); }
     try { return JSON.parse(Buffer.concat(chunks).toString()); } catch { throw Object.assign(new Error('JSON 형식을 확인하세요.'), { status: 400 }); }
   };
   const handler = async (req, res) => {
@@ -102,7 +108,8 @@ export function createApp({ dataDir = path.join(root, '.data'), demo = false, ad
           }
           if (actor.role === 'admin') {
             view.formSyncReady = Boolean(responseReader);
-            view.rankedSyncReady = Boolean(rankedReader);
+            view.resultImageReady = Boolean(resultImageReader) && (resultImageReader.ready?.() ?? true);
+            view.resultImageStatus = resultWorker ? (view.resultImageReady ? '맥북 분석기 연결됨' : '맥북 분석기 연결 대기 중') : '';
           }
           return json(res, 200, view);
         }
@@ -111,16 +118,66 @@ export function createApp({ dataDir = path.join(root, '.data'), demo = false, ad
           const origin = new URL(req.headers.origin);
           ensure(origin.host === req.headers.host && ['http:', 'https:'].includes(origin.protocol), '다른 사이트에서 보낸 요청입니다.', 403);
         }
-        const p = await body(req);
+        const imageRequest = url.pathname === '/api/analyze-result-images';
+        if (url.pathname.startsWith('/api/result-worker/')) {
+          ensure(resultWorker, '이미지 분석 연결이 설정되지 않았습니다.', 503);
+          resultWorker.authorize(req.headers.authorization);
+          const payload = await body(req, 2 * 1024 * 1024);
+          if (url.pathname === '/api/result-worker/claim') return json(res, 200, resultWorker.claim());
+          if (url.pathname === '/api/result-worker/complete') {
+            resultWorker.complete(payload);
+            return json(res, 200, { ok: true });
+          }
+          return json(res, 404, { error: 'API를 찾을 수 없습니다.' });
+        }
+        if (imageRequest) {
+          ensure(actor.role === 'admin', '운영자만 경기 이미지를 분석할 수 있습니다.', 403);
+          ensure(resultImageReader, '맥북의 이미지 분석 기능을 먼저 연결하세요.', 503);
+          ensure(!imageAnalysisBusy, '다른 경기 이미지를 분석 중입니다. 완료 후 다시 시도하세요.', 429);
+        }
+        const p = await body(req, imageRequest ? 14 * 1024 * 1024 : 65536);
+        if (imageRequest) {
+          const event = state.events.find(event => event.id === p.eventId);
+          ensure(event?.teamA && event.teamB && !state.results.some(result => result.eventId === event.id), '결과를 입력할 경기를 선택하세요.', 409);
+          validateResultImages(p.images);
+          ensure(p.sameGame === undefined || typeof p.sameGame === 'boolean', '이미지 구성을 확인하세요.');
+          const gameCount = p.sameGame === true ? 1 : p.images.length;
+          ensure(gameCount <= event.bestOf, '시리즈의 최대 세트 수를 초과했습니다.');
+          const players = state.players.filter(player => [event.teamA, event.teamB].includes(player.teamId));
+          ensure(players.length > 0, '경기 참가자 명단이 없습니다.');
+          ensure(!imageAnalysisBusy, '다른 경기 이미지를 분석 중입니다. 완료 후 다시 시도하세요.', 429);
+          imageAnalysisBusy = true;
+          let keepAlive;
+          try {
+            const analysis = resultImageReader(p.images, players.map(({id, nickname}) => ({id, nickname})), { sameGame: p.sameGame === true });
+            // JSON permits leading whitespace; keep the proxy connection active during analysis.
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+            res.flushHeaders();
+            keepAlive = setInterval(() => { if (!res.destroyed) res.write('\n'); }, 10000);
+            const games = await analysis;
+            return json(res, 200, { eventId: event.id, ...aggregateResultImages(games, players, gameCount), imageCount: p.images.length, gameCount });
+          } finally { clearInterval(keepAlive); imageAnalysisBusy = false; }
+        }
         if (url.pathname === '/api/login') {
-          const key = req.socket.remoteAddress, now = clock();
-          const bucket = attempts.get(key) || { count: 0, start: now };
-          if (now - bucket.start > 60000) { bucket.count = 0; bucket.start = now; }
-          bucket.count++; attempts.set(key, bucket);
-          ensure(bucket.count <= 10, '로그인 시도가 많습니다. 1분 뒤 다시 시도하세요.', 429);
           ensure(['admin', 'captain', 'player'].includes(p.role), '로그인 구분을 선택하세요.');
-          const record = p.role === 'admin' ? auth.admin : p.role === 'captain' ? auth.captains[p.teamId] : auth.players[p.playerId];
-          ensure(validPin(p.pin, record), 'PIN이 올바르지 않거나 PIN이 아직 설정되지 않았습니다.', 401);
+          const accountId = p.role === 'admin' ? 'admin' : p.role === 'captain' ? p.teamId : p.playerId;
+          ensure(typeof accountId === 'string' && accountId.length > 0 && accountId.length <= 128, '로그인할 팀이나 선수를 선택하세요.');
+          const forwarded = req.headers['fly-client-ip'];
+          // Only the Fly deployment trusts its ingress header; direct/local servers use the socket.
+          const address = trustFlyProxy && typeof forwarded === 'string' && isIP(forwarded) ? forwarded : req.socket.remoteAddress;
+          const key = JSON.stringify([address, p.role, accountId]), now = clock();
+          for (const [id, bucket] of attempts) if (now - bucket.start >= 60000) attempts.delete(id);
+          const bucket = attempts.get(key);
+          ensure(!bucket || bucket.count < 10, '로그인 실패가 반복되었습니다. 1분 뒤 다시 시도하세요.', 429);
+          const records = p.role === 'captain' ? auth.captains : auth.players;
+          const record = p.role === 'admin' ? auth.admin : Object.hasOwn(records, accountId) ? records[accountId] : undefined;
+          if (!validPin(p.pin, record)) {
+            // Bound the short-lived cache without blocking valid logins or evicting active limits.
+            ensure(bucket || attempts.size < 5000, '로그인 요청이 많습니다. 잠시 뒤 다시 시도하세요.', 429);
+            attempts.set(key, { count: (bucket?.count || 0) + 1, start: bucket?.start ?? now });
+            throw Object.assign(new Error('PIN이 올바르지 않거나 PIN이 아직 설정되지 않았습니다.'), { status: 401 });
+          }
+          attempts.delete(key);
           const viewer = p.role === 'admin' ? { role: 'admin' } : p.role === 'captain'
             ? { role: 'captain', teamId: p.teamId } : { role: 'player', playerId: p.playerId };
           const token = randomBytes(32).toString('hex');
@@ -157,23 +214,6 @@ export function createApp({ dataDir = path.join(root, '.data'), demo = false, ad
           try { return json(res, 200, { added: await syncResponses() }); }
           catch { return json(res, 502, { error: '응답 시트 연결에 실패했습니다. 서버의 시트 설정과 읽기 권한을 확인하세요.' }); }
         }
-        if (url.pathname === '/api/sync-ranked') {
-          ensure(actor.role === 'admin', '운영자만 전적을 갱신할 수 있습니다.', 403);
-          ensure(rankedReader, 'Riot API 키를 먼저 설정하세요.', 503);
-          const person = state.players.find(player => player.id === p.playerId && player.approved);
-          ensure(person, '참가자를 선택하세요.', 404);
-          const nickname = person.nickname;
-          const original = JSON.stringify(person);
-          const record = await rankedReader(nickname);
-          ensure(state.players.some(player => player.id === p.playerId && JSON.stringify(player) === original), '참가자 정보가 변경되었습니다. 다시 조회하세요.', 409);
-          const next = structuredClone(state);
-          Object.assign(next.players.find(player => player.id === p.playerId), {
-            rankedTier: record.tier, wins: record.wins, losses: record.losses, rankedUpdatedAt: record.updatedAt
-          });
-          next.version++;
-          save(next);
-          return json(res, 200, { ok: true });
-        }
         if (url.pathname === '/api/action') {
           ensure(p.type !== 'register', '참가 신청은 구글폼에서 접수합니다.', 403);
           if (p.type === 'redraft') {
@@ -182,7 +222,14 @@ export function createApp({ dataDir = path.join(root, '.data'), demo = false, ad
           }
           const next = structuredClone(state);
           applyAction(next, p.type, p.payload, actor, clock());
-          store.save('tournament', next); state = next; return json(res, 200, publicState(state, actor, clock()));
+          store.save('tournament', next); state = next;
+          if (p.type === 'promote-captain') {
+            const nextAuth = structuredClone(auth);
+            delete nextAuth.players[p.payload.playerId];
+            store.save('auth', nextAuth); auth = nextAuth;
+            sessions.revoke('playerId', p.payload.playerId);
+          }
+          return json(res, 200, publicState(state, actor, clock()));
         }
         return json(res, 404, { error: 'API를 찾을 수 없습니다.' });
       }
@@ -193,7 +240,7 @@ export function createApp({ dataDir = path.join(root, '.data'), demo = false, ad
       }
       const pathname = url.pathname === '/' ? '/home/Home.html' : decodeURIComponent(url.pathname);
       ensure(!pathname.split('/').some(segment => segment.startsWith('.')), '페이지를 찾을 수 없습니다.', 404);
-      const allowed = /^\/(home|participants|auction|draft|teams|schedule|results|assets|public\/images)\/[a-zA-Z0-9_.\/-]+$/.test(pathname) || pathname === '/docs/SPEC.md';
+      const allowed = /^\/(home|participants|auction|draft|teams|schedule|results|scrim|assets|public\/images)\/[a-zA-Z0-9_.\/-]+$/.test(pathname) || pathname === '/docs/SPEC.md';
       ensure(allowed, '페이지를 찾을 수 없습니다.', 404);
       const file = path.resolve(root, '.' + pathname);
       ensure(file.startsWith(root + path.sep) && existsSync(file), '파일을 찾을 수 없습니다.', 404);
@@ -220,6 +267,7 @@ export function createApp({ dataDir = path.join(root, '.data'), demo = false, ad
   const syncTimer = responseReader ? setInterval(runSync, 30000) : undefined;
   if (responseReader) server.once('listening', runSync);
   server.on('close', () => { clearInterval(timer); clearInterval(syncTimer); clearInterval(backupTimer); });
+  server.on('close', () => resultWorker?.close());
   server.on('close', () => { Promise.resolve(activeSync).finally(() => store.close()).catch(() => {}); });
   return server;
 }
@@ -234,7 +282,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     credentialsFile: process.env.FORM_GOOGLE_CREDENTIALS_FILE
   });
   const server = createApp({ dataDir: process.env.DATA_DIR || undefined, demo, adminPin: process.env.ADMIN_PIN, responseReader,
-    rankedReader: demo ? null : createRankedReader(process.env.RIOT_API_KEY), secureCookies: process.env.COOKIE_SECURE === '1' });
+    resultImageReader: createCodexResultReader(process.env.RESULT_IMAGE_READER === 'codex'),
+    resultWorkerToken: process.env.RESULT_WORKER_TOKEN,
+    secureCookies: process.env.COOKIE_SECURE === '1', trustFlyProxy: Boolean(process.env.FLY_APP_NAME) });
   server.listen(port, host, () => console.log('전낳대: http://' + host + ':' + port));
   for (const signal of ['SIGTERM', 'SIGINT']) process.once(signal, () => server.close(() => process.exit(0)));
 }

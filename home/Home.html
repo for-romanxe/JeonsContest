@@ -2,6 +2,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>대회 홈 — 전낳대 (전준영이 낳은 대회) SEASON 1</title>
+  <script>
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('chat-intro-pending');
+      setTimeout(() => document.documentElement.classList.remove('chat-intro-pending'), 4000);
+    }
+  </script>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -116,7 +122,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       background-repeat: no-repeat;
     }
     .spotlight-radial {
-      background: linear-gradient(90deg, rgba(8, 13, 32, 0.93) 0%, rgba(8, 13, 32, 0.78) 42%, rgba(8, 13, 32, 0.38) 100%);
+      position: relative;
+      z-index: 1;
+      background: linear-gradient(90deg, rgba(8, 13, 32, 0.75) 0%, rgba(8, 13, 32, 0.74) 42%, rgba(8, 13, 32, 0.68) 100%);
+    }
+    .hero-cinematic {
+      background-image: url('/public/images/tf-ryze-background.png');
+    }
+    .flow-arena {
+      background-image: linear-gradient(rgba(8, 13, 32, .82), rgba(8, 13, 32, .88)), url("https://cdn.vox-cdn.com/uploads/chorus_asset/file/7164879/Big%20League%20Map.jpg");
     }
     .hero-chat {
       line-height: 1.5;
@@ -181,7 +195,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <main class="flex-1">
     <h1 class="sr-only">전낳대 SEASON 1</h1>
     <!-- Hero Section -->
-    <section class="relative overflow-hidden border-b border-gold-rule arena-grid-bg">
+    <section class="relative overflow-hidden border-b border-gold-rule arena-grid-bg hero-cinematic">
       <div class="spotlight-radial">
         <div class="max-w-[1440px] mx-auto px-gutter-md lg:px-gutter-xl py-section lg:py-16 grid lg:grid-cols-2 items-center gap-gutter-xl">
           <img src="/public/images/jeonnatdae-season1.png" alt="전준영이 낳은 대회 SEASON 1 공식 엠블럼" class="block w-64 sm:w-80 max-w-full h-auto object-contain">
@@ -204,7 +218,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </section>
 
     <!-- Tournament Flow Section -->
-    <section class="max-w-[1440px] mx-auto px-gutter-md lg:px-gutter-xl py-section border-b border-outline">
+    <section class="arena-grid-bg flow-arena border-b border-outline">
+      <div class="max-w-[1440px] mx-auto px-gutter-md lg:px-gutter-xl py-section">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-sm mb-gutter-lg">
         <div>
           <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">대회 진행 흐름</h2>
@@ -253,7 +268,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">팀 확정</h3>
             <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">팀장 포함 5인 로스터가 완성되면 대진표와 경기 일정을 확정합니다.</p>
           </div>
-          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">일정 미정 · 추후 확정</span>
         </li>
 
         <li class="flow-step flow-step-4 bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
@@ -271,77 +285,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </a>
         </li>
       </ol>
-    </section>
-
-    <!-- Preparation Status & Notice Section -->
-    <section class="max-w-[1440px] mx-auto px-gutter-md lg:px-gutter-xl py-section">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
-        <!-- Preparation Status -->
-        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-7 bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
-          <header class="flex items-center justify-between border-b border-outline pb-gutter-sm">
-            <div>
-              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">대회 준비 현황</h2>
-              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">실제 경기 결과가 아닌 시즌 1 준비 단계 체크리스트입니다.</p>
-            </div>
-            <span data-design-text-token="label-sm" class="font-label text-label-sm bg-primary-container text-on-primary-container px-gutter-sm py-gutter-xs rounded-sm">기획 초안</span>
-          </header>
-
-          <ul class="divide-y divide-outline">
-            <li class="py-gutter-sm flex items-center justify-between gap-gutter-md">
-              <div class="flex items-center gap-gutter-sm">
-                <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">check_circle</span>
-                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">대회 공식 로고 및 브랜드 구성</span>
-              </div>
-              <span data-design-text-token="label-sm" class="font-label text-label-sm text-success">완료</span>
-            </li>
-            <li class="py-gutter-sm flex items-center justify-between gap-gutter-md">
-              <div class="flex items-center gap-gutter-sm">
-                <span class="material-symbols-outlined text-blue-side-text text-title-md" aria-hidden="true">tune</span>
-                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">경매 방식(선수 무작위 추첨 · 팀장 티어별 포인트) 체험판 구축</span>
-              </div>
-              <span data-design-text-token="label-sm" class="font-label text-label-sm text-blue-side-text">체험 가능</span>
-            </li>
-            <li class="py-gutter-sm flex items-center justify-between gap-gutter-md">
-              <div class="flex items-center gap-gutter-sm">
-                <span class="material-symbols-outlined text-on-surface-variant text-title-md" aria-hidden="true">schedule</span>
-                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">참가 신청 접수 및 최종 모집 인원 확정</span>
-              </div>
-              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">모집 인원 미정</span>
-            </li>
-            <li class="py-gutter-sm flex items-center justify-between gap-gutter-md">
-              <div class="flex items-center gap-gutter-sm">
-                <span class="material-symbols-outlined text-on-surface-variant text-title-md" aria-hidden="true">event</span>
-                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">본선 경기 일정 및 세부 규정 안내</span>
-              </div>
-              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">일정 미정</span>
-            </li>
-          </ul>
-        </article>
-
-        <!-- Concise Announcement -->
-        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="lg:col-span-5 bg-surface-container border border-gold-rule rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
-          <div class="flex flex-col gap-gutter-md">
-            <header class="flex items-center justify-between border-b border-outline pb-gutter-sm">
-              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">주최자 안내</h2>
-              <button type="button" data-action="organizer-contact" data-design-text-token="label-sm" class="font-label text-label-sm text-primary hover:underline">전준영</button>
-            </header>
-            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface leading-relaxed text-pretty">
-              상세 경기 일정, 최종 참가 인원, 경매 세부 규정은 참가 의사를 모은 뒤 별도로 공지할 예정입니다.
-            </p>
-            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant leading-relaxed text-pretty">
-              구글폼으로 신청한 뒤 운영진의 수락을 받으면 참가자 명단에 등록됩니다. 경매와 모의 밴픽은 권한이 있는 참가자가 로그인해 진행합니다.
-            </p>
-          </div>
-          <footer class="pt-gutter-sm border-t border-outline flex items-center justify-between gap-gutter-sm">
-            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">참가자·경매·밴픽 자유 이동</span>
-            <a href="../draft/Draft.html" class="inline-flex items-center gap-gutter-xs text-primary font-label text-label-md hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-              <span data-design-text-token="label-md">모의 밴픽 바로가기</span>
-              <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
-            </a>
-          </footer>
-        </article>
       </div>
     </section>
+
+  <section id="upcoming-schedule" class="home-upcoming" aria-label="다가오는 대회 일정" aria-live="polite"></section>
   <section id="home-status" class="home-live stack" aria-label="실시간 팀 현황"></section>
 </main>
 
