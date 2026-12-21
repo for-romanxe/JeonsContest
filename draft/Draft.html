@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ko"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>모의 밴픽 — 전낳대 (전준영이 낳은 대회) SEASON 1</title>
+  <title>모의 밴픽 — 전낳대 SEASON 1</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -107,15 +107,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <style>
     .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
     [hidden] { display: none !important; }
+    .arena-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(118, 91, 0, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(118, 91, 0, 0.08) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+    .spotlight-radial {
+      background: radial-gradient(circle at 70% 42%, rgba(22, 139, 255, 0.12) 0%, rgba(244, 197, 66, 0.07) 32%, rgba(8, 13, 32, 0) 68%);
+    }
   </style>
+  <link rel="stylesheet" href="/assets/site.css">
 </head>
-<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
-
-  <!-- Shared Broadcast Header -->
-  <header class="sticky top-0 z-40 bg-surface-container border-b border-gold-rule">
+<body data-page="draft">
+<header class="sticky top-0 z-40 bg-surface-container border-b border-gold-rule">
     <div class="max-w-[1440px] mx-auto px-gutter-md lg:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
       <a href="../home/Home.html" class="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded">
-        <img src="https://lh3.googleusercontent.com/aida/ALJJyrASaQSi7q4J-YT3yr2msYO_HCZ6QACYQGE4Uqt4SMkZyHnSdxhqd8_zaAfR8cyMjY0FmAqveBm9nZu6nBWVYg03LwAeqTeji8dp41BQHyyrxCmKYzDhMW-m3_MvHoXDo7FsNCfPc70e2GpYRSgPCiL1e8Tbbgrr5wE4geGvyJ8MJz1-5P8Zapl2STUgbbn-bQRqf_p_F87DwLbjgn40PiSSbJcynxCsztj0OfqsMN9f6MgxnPeg0Vgkudc" alt="전준영이 낳은 대회 SEASON 1 공식 로고" class="h-10 w-10 object-contain shrink-0">
+        <img src="/public/images/jeonnatdae-season1.png" alt="전준영이 낳은 대회 SEASON 1 공식 로고" class="h-10 w-10 object-contain shrink-0">
         <div class="flex items-baseline gap-gutter-sm">
           <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tracking-tight">전낳대</span>
           <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">SEASON 1</span>
@@ -123,7 +131,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </a>
 
       <nav aria-label="주요 메뉴" class="hidden md:flex items-center gap-gutter-xs h-full">
-        <a href="../home/Home.html" class="h-full inline-flex items-center px-gutter-md border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition-colors duration-state-change font-label text-label-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+        <a href="../home/Home.html" aria-current="page" class="h-full inline-flex items-center px-gutter-md border-b-2 border-primary text-primary font-label text-label-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
           <span data-design-text-token="label-lg">대회 홈</span>
         </a>
         <a href="../participants/Participants.html" class="h-full inline-flex items-center px-gutter-md border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition-colors duration-state-change font-label text-label-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
@@ -132,7 +140,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <a href="../auction/Auction.html" class="h-full inline-flex items-center px-gutter-md border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition-colors duration-state-change font-label text-label-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
           <span data-design-text-token="label-lg">선수 경매</span>
         </a>
-        <a href="../draft/Draft.html" aria-current="page" class="h-full inline-flex items-center px-gutter-md border-b-2 border-primary text-primary font-label text-label-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+        <a href="../draft/Draft.html" class="h-full inline-flex items-center px-gutter-md border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition-colors duration-state-change font-label text-label-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
           <span data-design-text-token="label-lg">모의 밴픽</span>
         </a>
       </nav>
@@ -147,450 +155,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </div>
 
+    <!-- Mobile Navigation Drawer -->
     <nav id="mobile-nav" aria-label="모바일 메뉴" hidden class="md:hidden bg-surface-container-low border-t border-outline px-gutter-md py-gutter-sm">
       <div class="flex flex-col gap-gutter-xs">
-        <a href="../home/Home.html" class="px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">대회 홈</a>
+        <a href="../home/Home.html" aria-current="page" class="px-gutter-md py-gutter-sm rounded bg-surface-container-high text-primary font-label text-label-lg">대회 홈</a>
         <a href="../participants/Participants.html" class="px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">참가자</a>
         <a href="../auction/Auction.html" class="px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">선수 경매</a>
-        <a href="../draft/Draft.html" aria-current="page" class="px-gutter-md py-gutter-sm rounded bg-surface-container-high text-primary font-label text-label-lg">모의 밴픽</a>
+        <a href="../draft/Draft.html" class="px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">모의 밴픽</a>
       </div>
     </nav>
   </header>
-
-  <main class="flex-1 max-w-[1440px] w-full mx-auto px-gutter-md lg:px-gutter-xl py-gutter-lg flex flex-col gap-gutter-lg">
-    <!-- Top Notice & Actions -->
-    <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md border-b border-gold-rule pb-gutter-md">
-      <div class="flex flex-col gap-gutter-xs">
-        <div class="flex flex-wrap items-center gap-gutter-sm">
-          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface">모의 밴픽</h1>
-          <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-sm bg-primary-container text-on-primary-container border border-gold-rule">체험용 예시</span>
-        </div>
-        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-balance">
-          <strong class="text-on-surface font-semibold">게임 클라이언트와 연결되지 않는 모의 밴픽</strong>입니다. 경매 완료 전에도 예시 팀으로 10밴 10픽을 자유롭게 테스트할 수 있습니다.
-        </p>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-gutter-sm">
-        <button id="undo-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary font-label text-label-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40 disabled:cursor-not-allowed">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">undo</span>
-          <span data-design-text-token="label-md">한 단계 되돌리기</span>
-        </button>
-        <button id="reset-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-surface-container-high text-on-surface border border-gold-rule hover:border-primary font-label text-label-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">refresh</span>
-          <span data-design-text-token="label-md">새 밴픽</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- Broadcast Team Selectors & Phase Bar -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-center bg-surface-container border border-outline-variant rounded-md p-gutter-md">
-      <!-- Blue Team Selector -->
-      <div class="lg:col-span-4 flex items-center gap-gutter-sm">
-        <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-sm py-gutter-xs rounded-sm bg-blue-side text-on-blue-side shrink-0">블루 진영</span>
-        <label for="blue-team-select" class="sr-only">블루 팀 선택</label>
-        <select id="blue-team-select" class="w-full bg-surface-container-low border border-blue-side rounded px-gutter-sm py-gutter-xs text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
-          <option value="전준영 팀" selected>전준영 팀 (예시)</option>
-          <option value="칼바람 장인단">칼바람 장인단 (예시)</option>
-          <option value="바론 스틸러즈">바론 스틸러즈 (예시)</option>
-          <option value="넥서스 수호대">넥서스 수호대 (예시)</option>
-        </select>
-      </div>
-
-      <!-- Current Phase Status -->
-      <div class="lg:col-span-4 flex flex-col items-center justify-center text-center gap-gutter-xs">
-        <div class="flex items-center gap-gutter-sm">
-          <span id="active-side-pill" data-design-text-token="label-md" class="font-label text-label-md px-gutter-sm py-gutter-xs rounded-sm bg-blue-side text-on-blue-side">블루 팀 차례</span>
-          <span id="phase-title" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">밴 페이즈 1 · 1밴</span>
-        </div>
-        <span id="step-counter" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">진행 1 / 20</span>
-      </div>
-
-      <!-- Red Team Selector -->
-      <div class="lg:col-span-4 flex items-center justify-end gap-gutter-sm">
-        <label for="red-team-select" class="sr-only">레드 팀 선택</label>
-        <select id="red-team-select" class="w-full bg-surface-container-low border border-red-side rounded px-gutter-sm py-gutter-xs text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
-          <option value="전준영 팀">전준영 팀 (예시)</option>
-          <option value="칼바람 장인단" selected>칼바람 장인단 (예시)</option>
-          <option value="바론 스틸러즈">바론 스틸러즈 (예시)</option>
-          <option value="넥서스 수호대">넥서스 수호대 (예시)</option>
-        </select>
-        <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-sm py-gutter-xs rounded-sm bg-red-side text-on-red-side shrink-0">레드 진영</span>
-      </div>
-    </section>
-
-    <!-- Draft Board: Blue (3) | Champion Grid (6) | Red (3) -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
-      <!-- Blue Side Column -->
-      <div class="lg:col-span-3 bg-surface-container border border-blue-side rounded-md p-gutter-md flex flex-col gap-gutter-md">
-        <div class="flex items-center justify-between border-b border-outline pb-gutter-xs">
-          <h2 id="blue-board-title" data-design-text-token="title-md" class="font-title text-title-md text-blue-side-text">전준영 팀</h2>
-          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">BAN 5 · PICK 5</span>
-        </div>
-
-        <!-- Blue Bans -->
-        <div>
-          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block mb-gutter-xs">블루 밴</span>
-          <div id="blue-bans" class="grid grid-cols-5 gap-gutter-xs"></div>
-        </div>
-
-        <!-- Blue Picks -->
-        <div>
-          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block mb-gutter-xs">블루 픽</span>
-          <div id="blue-picks" class="flex flex-col gap-gutter-xs"></div>
-        </div>
-      </div>
-
-      <!-- Center Searchable Champion Grid -->
-      <div class="lg:col-span-6 bg-surface-container border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-md">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
-          <div class="relative flex-1">
-            <label for="champ-search" class="sr-only">챔피언 검색</label>
-            <span class="material-symbols-outlined text-on-surface-variant text-title-md absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
-            <input id="champ-search" type="search" placeholder="챔피언 이름 검색..." class="w-full pl-10 pr-gutter-md py-gutter-xs bg-surface-container-low border border-outline-variant rounded text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary">
-          </div>
-          <div id="champ-role-filter" class="flex flex-wrap gap-gutter-xs">
-            <button type="button" data-role="ALL" class="role-btn px-gutter-sm py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-sm">전체</button>
-            <button type="button" data-role="TOP" class="role-btn px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-low text-on-surface-variant hover:text-on-surface font-label text-label-sm">탑</button>
-            <button type="button" data-role="JGL" class="role-btn px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-low text-on-surface-variant hover:text-on-surface font-label text-label-sm">정글</button>
-            <button type="button" data-role="MID" class="role-btn px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-low text-on-surface-variant hover:text-on-surface font-label text-label-sm">미드</button>
-            <button type="button" data-role="ADC" class="role-btn px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-low text-on-surface-variant hover:text-on-surface font-label text-label-sm">원딜</button>
-            <button type="button" data-role="SUP" class="role-btn px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-low text-on-surface-variant hover:text-on-surface font-label text-label-sm">서포터</button>
-          </div>
-        </div>
-
-        <!-- Champion Grid -->
-        <div id="champion-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-gutter-xs max-h-[420px] overflow-y-auto pr-gutter-xs">
-          <!-- Populated by script -->
-        </div>
-
-        <!-- Confirm Selected Champion Bar -->
-        <div class="border-t border-outline pt-gutter-md flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
-          <div class="flex items-center gap-gutter-sm">
-            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">선택된 챔피언:</span>
-            <span id="selected-champ-label" data-design-text-token="title-md" class="font-title text-title-md text-primary">없음</span>
-          </div>
-          <button id="confirm-champ-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" disabled class="w-full sm:w-auto px-gutter-xl py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40 disabled:cursor-not-allowed">
-            <span id="confirm-champ-text" data-design-text-token="label-lg">밴 확정하기</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Red Side Column -->
-      <div class="lg:col-span-3 bg-surface-container border border-red-side rounded-md p-gutter-md flex flex-col gap-gutter-md">
-        <div class="flex items-center justify-between border-b border-outline pb-gutter-xs">
-          <h2 id="red-board-title" data-design-text-token="title-md" class="font-title text-title-md text-red-side-text">칼바람 장인단</h2>
-          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">BAN 5 · PICK 5</span>
-        </div>
-
-        <!-- Red Bans -->
-        <div>
-          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block mb-gutter-xs">레드 밴</span>
-          <div id="red-bans" class="grid grid-cols-5 gap-gutter-xs"></div>
-        </div>
-
-        <!-- Red Picks -->
-        <div>
-          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block mb-gutter-xs">레드 픽</span>
-          <div id="red-picks" class="flex flex-col gap-gutter-xs"></div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Shared Broadcast Footer -->
-  <footer class="border-t border-gold-rule bg-surface-container-low py-gutter-lg">
-    <div class="max-w-[1440px] mx-auto px-gutter-md lg:px-gutter-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-sm">
-      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">
-        전낳대 (전준영이 낳은 대회) SEASON 1 · 주최 전준영
-      </p>
-      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
-        본 대회는 라이엇 게임즈(Riot Games)의 공식 대회가 아닌 지인 중심의 독립 커뮤니티 친선 대회입니다.
-      </p>
-    </div>
-  </footer>
-
-  <script>
-    (function () {
-      const mobileBtn = document.getElementById('mobile-menu-btn');
-      const mobileNav = document.getElementById('mobile-nav');
-      if (mobileBtn && mobileNav) {
-        mobileBtn.addEventListener('click', function () {
-          const isHidden = mobileNav.hasAttribute('hidden');
-          if (isHidden) {
-            mobileNav.removeAttribute('hidden');
-            mobileBtn.setAttribute('aria-expanded', 'true');
-          } else {
-            mobileNav.setAttribute('hidden', '');
-            mobileBtn.setAttribute('aria-expanded', 'false');
-          }
-        });
-      }
-
-      const champions = [
-        { id: 'aatrox', name: '아트록스', role: 'TOP', icon: 'swords' },
-        { id: 'ksante', name: '크산테', role: 'TOP', icon: 'shield' },
-        { id: 'camille', name: '카밀', role: 'TOP', icon: 'bolt' },
-        { id: 'jax', name: '잭스', role: 'TOP', icon: 'hardware' },
-        { id: 'renekton', name: '레넥톤', role: 'TOP', icon: 'swords' },
-        { id: 'gnar', name: '나르', role: 'TOP', icon: 'pets' },
-        { id: 'leesin', name: '리 신', role: 'JGL', icon: 'sports_martial_arts' },
-        { id: 'viego', name: '비에고', role: 'JGL', icon: 'swords' },
-        { id: 'sejuani', name: '세주아니', role: 'JGL', icon: 'ac_unit' },
-        { id: 'maokai', name: '마오카이', role: 'JGL', icon: 'forest' },
-        { id: 'vi', name: '바이', role: 'JGL', icon: 'front_hand' },
-        { id: 'nidalee', name: '니달리', role: 'JGL', icon: 'pets' },
-        { id: 'ahri', name: '아리', role: 'MID', icon: 'auto_awesome' },
-        { id: 'azir', name: '아지르', role: 'MID', icon: 'crown' },
-        { id: 'orianna', name: '오리아나', role: 'MID', icon: 'blur_circular' },
-        { id: 'sylas', name: '사일러스', role: 'MID', icon: 'link' },
-        { id: 'yone', name: '요네', role: 'MID', icon: 'swords' },
-        { id: 'taliyah', name: '탈리야', role: 'MID', icon: 'terrain' },
-        { id: 'kaisa', name: '카이사', role: 'ADC', icon: 'bolt' },
-        { id: 'jinx', name: '징크스', role: 'ADC', icon: 'rocket_launch' },
-        { id: 'ezreal', name: '이즈리얼', role: 'ADC', icon: 'auto_fix_high' },
-        { id: 'lucian', name: '루시안', role: 'ADC', icon: 'gps_fixed' },
-        { id: 'jhin', name: '진', role: 'ADC', icon: 'center_focus_strong' },
-        { id: 'corki', name: '코르키', role: 'ADC', icon: 'flight' },
-        { id: 'nautilus', name: '노틸러스', role: 'SUP', icon: 'anchor' },
-        { id: 'rell', name: '렐', role: 'SUP', icon: 'shield' },
-        { id: 'rakan', name: '라칸', role: 'SUP', icon: 'feather' },
-        { id: 'thresh', name: '쓰레쉬', role: 'SUP', icon: 'link' },
-        { id: 'alistar', name: '알리스타', role: 'SUP', icon: 'shield' },
-        { id: 'renata', name: '레나타 글라스크', role: 'SUP', icon: 'science' }
-      ];
-
-      // Standard 20-step tournament draft order
-      const draftOrder = [
-        { side: 'BLUE', type: 'BAN', idx: 0, label: '밴 페이즈 1 · 블루 1밴' },
-        { side: 'RED', type: 'BAN', idx: 0, label: '밴 페이즈 1 · 레드 1밴' },
-        { side: 'BLUE', type: 'BAN', idx: 1, label: '밴 페이즈 1 · 블루 2밴' },
-        { side: 'RED', type: 'BAN', idx: 1, label: '밴 페이즈 1 · 레드 2밴' },
-        { side: 'BLUE', type: 'BAN', idx: 2, label: '밴 페이즈 1 · 블루 3밴' },
-        { side: 'RED', type: 'BAN', idx: 2, label: '밴 페이즈 1 · 레드 3밴' },
-        { side: 'BLUE', type: 'PICK', idx: 0, label: '픽 페이즈 1 · 블루 1픽' },
-        { side: 'RED', type: 'PICK', idx: 0, label: '픽 페이즈 1 · 레드 1픽' },
-        { side: 'RED', type: 'PICK', idx: 1, label: '픽 페이즈 1 · 레드 2픽' },
-        { side: 'BLUE', type: 'PICK', idx: 1, label: '픽 페이즈 1 · 블루 2픽' },
-        { side: 'BLUE', type: 'PICK', idx: 2, label: '픽 페이즈 1 · 블루 3픽' },
-        { side: 'RED', type: 'PICK', idx: 2, label: '픽 페이즈 1 · 레드 3픽' },
-        { side: 'RED', type: 'BAN', idx: 3, label: '밴 페이즈 2 · 레드 4밴' },
-        { side: 'BLUE', type: 'BAN', idx: 3, label: '밴 페이즈 2 · 블루 4밴' },
-        { side: 'RED', type: 'BAN', idx: 4, label: '밴 페이즈 2 · 레드 5밴' },
-        { side: 'BLUE', type: 'BAN', idx: 4, label: '밴 페이즈 2 · 블루 5밴' },
-        { side: 'RED', type: 'PICK', idx: 3, label: '픽 페이즈 2 · 레드 4픽' },
-        { side: 'BLUE', type: 'PICK', idx: 3, label: '픽 페이즈 2 · 블루 4픽' },
-        { side: 'BLUE', type: 'PICK', idx: 4, label: '픽 페이즈 2 · 블루 5픽' },
-        { side: 'RED', type: 'PICK', idx: 4, label: '픽 페이즈 2 · 레드 5픽' }
-      ];
-
-      let blueBans = [null, null, null, null, null];
-      let redBans = [null, null, null, null, null];
-      let bluePicks = [null, null, null, null, null];
-      let redPicks = [null, null, null, null, null];
-      let stepIndex = 0;
-      let selectedChampId = null;
-      let roleFilter = 'ALL';
-      let searchQuery = '';
-
-      const blueSelect = document.getElementById('blue-team-select');
-      const redSelect = document.getElementById('red-team-select');
-      const blueBoardTitle = document.getElementById('blue-board-title');
-      const redBoardTitle = document.getElementById('red-board-title');
-      const activeSidePill = document.getElementById('active-side-pill');
-      const phaseTitle = document.getElementById('phase-title');
-      const stepCounter = document.getElementById('step-counter');
-      const blueBansEl = document.getElementById('blue-bans');
-      const redBansEl = document.getElementById('red-bans');
-      const bluePicksEl = document.getElementById('blue-picks');
-      const redPicksEl = document.getElementById('red-picks');
-      const champGrid = document.getElementById('champion-grid');
-      const selectedChampLabel = document.getElementById('selected-champ-label');
-      const confirmBtn = document.getElementById('confirm-champ-btn');
-      const confirmBtnText = document.getElementById('confirm-champ-text');
-      const undoBtn = document.getElementById('undo-btn');
-      const resetBtn = document.getElementById('reset-btn');
-      const champSearch = document.getElementById('champ-search');
-      const roleBtns = document.querySelectorAll('.role-btn');
-
-      function getChamp(id) {
-        return champions.find(function (c) { return c.id === id; });
-      }
-
-      function isUsed(id) {
-        return blueBans.includes(id) || redBans.includes(id) || bluePicks.includes(id) || redPicks.includes(id);
-      }
-
-      function renderBoard() {
-        const currentStep = draftOrder[stepIndex] || null;
-
-        if (currentStep) {
-          if (currentStep.side === 'BLUE') {
-            activeSidePill.textContent = '블루 팀 차례';
-            activeSidePill.className = 'font-label text-label-md px-gutter-sm py-gutter-xs rounded-sm bg-blue-side text-on-blue-side';
-          } else {
-            activeSidePill.textContent = '레드 팀 차례';
-            activeSidePill.className = 'font-label text-label-md px-gutter-sm py-gutter-xs rounded-sm bg-red-side text-on-red-side';
-          }
-          phaseTitle.textContent = currentStep.label;
-          stepCounter.textContent = '진행 ' + (stepIndex + 1) + ' / 20';
-          confirmBtnText.textContent = currentStep.type === 'BAN' ? '밴 확정하기' : '픽 확정하기';
-        } else {
-          activeSidePill.textContent = '밴픽 완료';
-          activeSidePill.className = 'font-label text-label-md px-gutter-sm py-gutter-xs rounded-sm bg-primary text-on-primary';
-          phaseTitle.textContent = '10밴 10픽 완료';
-          stepCounter.textContent = '진행 20 / 20';
-          confirmBtnText.textContent = '밴픽 완료됨';
-        }
-
-        if (stepIndex === 0) {
-          undoBtn.setAttribute('disabled', '');
-        } else {
-          undoBtn.removeAttribute('disabled');
-        }
-
-        // Bans rendering
-        function renderBanSlots(arr, side) {
-          return arr.map(function (cid, i) {
-            const isActive = currentStep && currentStep.side === side && currentStep.type === 'BAN' && currentStep.idx === i;
-            const c = cid ? getChamp(cid) : null;
-            const borderCls = isActive ? (side === 'BLUE' ? 'border-blue-side bg-blue-side-container' : 'border-red-side bg-red-side-container') : 'border-outline-variant bg-surface-container-low';
-            return '<div class="h-14 rounded-sm border ' + borderCls + ' flex flex-col items-center justify-center p-gutter-xs text-center">' +
-              (c
-                ? '<span class="material-symbols-outlined text-body-md text-red-side-text" aria-hidden="true">block</span><span class="font-label text-label-sm text-on-surface truncate w-full">' + c.name + '</span>'
-                : '<span class="font-mono text-mono-sm text-on-surface-variant">' + (i + 1) + '</span>') +
-            '</div>';
-          }).join('');
-        }
-
-        function renderPickSlots(arr, side) {
-          return arr.map(function (cid, i) {
-            const isActive = currentStep && currentStep.side === side && currentStep.type === 'PICK' && currentStep.idx === i;
-            const c = cid ? getChamp(cid) : null;
-            const borderCls = isActive ? (side === 'BLUE' ? 'border-blue-side bg-blue-side-container' : 'border-red-side bg-red-side-container') : 'border-outline-variant bg-surface-container-low';
-            return '<div class="px-gutter-sm py-gutter-sm rounded border ' + borderCls + ' flex items-center justify-between gap-gutter-sm min-h-[52px]">' +
-              '<div class="flex items-center gap-gutter-sm">' +
-                '<span class="font-mono text-mono-sm text-on-surface-variant w-8">' + (i + 1) + '픽</span>' +
-                (c
-                  ? '<span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">' + c.icon + '</span><span class="font-title text-title-md text-on-surface">' + c.name + '</span>'
-                  : '<span class="font-body text-body-sm text-on-surface-variant">' + (isActive ? '선택 중...' : '대기') + '</span>') +
-              '</div>' +
-              (c ? '<span class="font-mono text-mono-sm text-on-surface-variant">' + c.role + '</span>' : '') +
-            '</div>';
-          }).join('');
-        }
-
-        blueBansEl.innerHTML = renderBanSlots(blueBans, 'BLUE');
-        redBansEl.innerHTML = renderBanSlots(redBans, 'RED');
-        bluePicksEl.innerHTML = renderPickSlots(bluePicks, 'BLUE');
-        redPicksEl.innerHTML = renderPickSlots(redPicks, 'RED');
-
-        // Champion Grid
-        const filtered = champions.filter(function (c) {
-          const matchRole = roleFilter === 'ALL' || c.role === roleFilter;
-          const matchSearch = !searchQuery || c.name.includes(searchQuery);
-          return matchRole && matchSearch;
-        });
-
-        champGrid.innerHTML = filtered.map(function (c) {
-          const used = isUsed(c.id);
-          const selected = selectedChampId === c.id;
-          let cls = 'p-gutter-sm rounded border flex flex-col items-center justify-center gap-gutter-xs text-center transition-colors duration-state-change ';
-          if (used) {
-            cls += 'bg-surface-container-low border-outline text-on-surface-variant opacity-35 cursor-not-allowed';
-          } else if (selected) {
-            cls += 'bg-primary-container border-primary text-on-primary-container';
-          } else {
-            cls += 'bg-surface-container-low border-outline-variant text-on-surface hover:border-primary hover:bg-surface-container-high';
-          }
-          return '<button type="button" data-champ-id="' + c.id + '" ' + (used || !currentStep ? 'disabled' : '') + ' class="champ-tile ' + cls + '">' +
-            '<span class="material-symbols-outlined text-headline-sm text-primary" aria-hidden="true">' + c.icon + '</span>' +
-            '<span class="font-label text-label-sm leading-tight">' + c.name + '</span>' +
-            '<span class="font-mono text-mono-sm text-on-surface-variant">' + (used ? '사용됨' : c.role) + '</span>' +
-          '</button>';
-        }).join('');
-
-        document.querySelectorAll('.champ-tile').forEach(function (tile) {
-          tile.addEventListener('click', function () {
-            selectedChampId = tile.getAttribute('data-champ-id');
-            const c = getChamp(selectedChampId);
-            selectedChampLabel.textContent = c ? c.name : '없음';
-            renderBoard();
-          });
-        });
-
-        if (selectedChampId && currentStep && !isUsed(selectedChampId)) {
-          confirmBtn.removeAttribute('disabled');
-        } else {
-          confirmBtn.setAttribute('disabled', '');
-        }
-      }
-
-      confirmBtn.addEventListener('click', function () {
-        const currentStep = draftOrder[stepIndex];
-        if (!currentStep || !selectedChampId || isUsed(selectedChampId)) return;
-
-        if (currentStep.side === 'BLUE' && currentStep.type === 'BAN') blueBans[currentStep.idx] = selectedChampId;
-        if (currentStep.side === 'RED' && currentStep.type === 'BAN') redBans[currentStep.idx] = selectedChampId;
-        if (currentStep.side === 'BLUE' && currentStep.type === 'PICK') bluePicks[currentStep.idx] = selectedChampId;
-        if (currentStep.side === 'RED' && currentStep.type === 'PICK') redPicks[currentStep.idx] = selectedChampId;
-
-        stepIndex += 1;
-        selectedChampId = null;
-        selectedChampLabel.textContent = '없음';
-        renderBoard();
-      });
-
-      undoBtn.addEventListener('click', function () {
-        if (stepIndex === 0) return;
-        stepIndex -= 1;
-        const prevStep = draftOrder[stepIndex];
-        if (prevStep.side === 'BLUE' && prevStep.type === 'BAN') blueBans[prevStep.idx] = null;
-        if (prevStep.side === 'RED' && prevStep.type === 'BAN') redBans[prevStep.idx] = null;
-        if (prevStep.side === 'BLUE' && prevStep.type === 'PICK') bluePicks[prevStep.idx] = null;
-        if (prevStep.side === 'RED' && prevStep.type === 'PICK') redPicks[prevStep.idx] = null;
-        selectedChampId = null;
-        selectedChampLabel.textContent = '없음';
-        renderBoard();
-      });
-
-      resetBtn.addEventListener('click', function () {
-        blueBans = [null, null, null, null, null];
-        redBans = [null, null, null, null, null];
-        bluePicks = [null, null, null, null, null];
-        redPicks = [null, null, null, null, null];
-        stepIndex = 0;
-        selectedChampId = null;
-        selectedChampLabel.textContent = '없음';
-        renderBoard();
-      });
-
-      blueSelect.addEventListener('change', function () { blueBoardTitle.textContent = blueSelect.value; });
-      redSelect.addEventListener('change', function () { redBoardTitle.textContent = redSelect.value; });
-
-      champSearch.addEventListener('input', function (e) {
-        searchQuery = e.target.value.trim();
-        renderBoard();
-      });
-
-      roleBtns.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          roleFilter = btn.getAttribute('data-role');
-          roleBtns.forEach(function (b) {
-            if (b === btn) {
-              b.classList.add('bg-primary', 'text-on-primary');
-              b.classList.remove('bg-surface-container-low', 'text-on-surface-variant');
-            } else {
-              b.classList.remove('bg-primary', 'text-on-primary');
-              b.classList.add('bg-surface-container-low', 'text-on-surface-variant');
-            }
-          });
-          renderBoard();
-        });
-      });
-
-      renderBoard();
-    })();
-  </script>
-
-
+<main id="app" class="shell"><p class="muted">대회 정보를 불러오는 중입니다.</p></main>
+<script type="module" src="/assets/app.js"></script>
 </body></html>
