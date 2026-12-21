@@ -8,9 +8,102 @@ import { createApp } from '../server.js';
 import { champions } from '../lib/tournament.js';
 
 const pin = '836291';
-async function fixture(t, clock, responseReader) {
+test('정상 로그인은 같은 접속 주소·계정에서도 횟수 제한에 포함하지 않는다', async t => {
+  const {call}=await fixture(t);
+  for(let i=0;i<25;i++) assert.equal((await call('/api/login',{role:'admin',pin})).status,200);
+});
+
+test('Fly 방문자 IP와 계정별로 실패만 제한하고 1분 뒤 해제한다', async t => {
+  let now=Date.now();
+  const {call,adminCookie}=await fixture(t,()=>now,undefined,{trustFlyProxy:true});
+  await call('/api/captain-pin',{teamId:'team-0',pin:'123456'},adminCookie);
+  const person=(await call('/api/state',undefined,adminCookie)).value.players.find(p=>p.kind==='player');
+  await call('/api/player-pin',{playerId:person.id,pin:'123456'},adminCookie);
+  const first={'Fly-Client-IP':'192.0.2.1'},second={'Fly-Client-IP':'2001:db8::2'};
+  const captain={role:'captain',teamId:'team-0',pin:'123456'};
+  for(let i=0;i<10;i++) assert.equal((await call('/api/login',{...captain,pin:'999999'},'',first)).status,401);
+  assert.equal((await call('/api/login',captain,'',first)).status,429);
+  assert.equal((await call('/api/login',{role:'admin',pin},'',first)).status,200);
+  assert.equal((await call('/api/login',{role:'player',playerId:person.id,pin:'123456'},'',first)).status,200);
+  assert.equal((await call('/api/login',captain,'',second)).status,200);
+  now+=60000;
+  assert.equal((await call('/api/login',captain,'',first)).status,200);
+});
+
+test('성공한 로그인은 해당 계정·주소의 누적 실패를 초기화한다', async t => {
+  const {call}=await fixture(t);
+  const fail=()=>call('/api/login',{role:'admin',pin:'999999'});
+  for(let i=0;i<9;i++) assert.equal((await fail()).status,401);
+  assert.equal((await call('/api/login',{role:'admin',pin})).status,200);
+  for(let i=0;i<10;i++) assert.equal((await fail()).status,401);
+  assert.equal((await call('/api/login',{role:'admin',pin})).status,429);
+});
+
+test('직접 실행 서버는 임의의 Fly 헤더를 신뢰하지 않고 잘못된 주소도 거부한다', async t => {
+  const {call}=await fixture(t);
+  for(let i=0;i<10;i++) assert.equal((await call('/api/login',{role:'admin',pin:'999999'},'',{'Fly-Client-IP':'192.0.2.'+(i+1)})).status,401);
+  assert.equal((await call('/api/login',{role:'admin',pin},'',{'Fly-Client-IP':'192.0.2.99'})).status,429);
+  const trusted=await fixture(t,undefined,undefined,{trustFlyProxy:true});
+  for(let i=0;i<10;i++) assert.equal((await trusted.call('/api/login',{role:'admin',pin:'999999'},'',{'Fly-Client-IP':'invalid-'+i})).status,401);
+  assert.equal((await trusted.call('/api/login',{role:'admin',pin},'',{'Fly-Client-IP':'invalid-new'})).status,429);
+  assert.equal((await trusted.call('/api/login',{role:'captain',teamId:{},pin:'123456'})).status,400);
+  assert.equal((await trusted.call('/api/login',{role:'captain',teamId:'constructor',pin:'123456'})).status,401);
+});
+test('운영자만 경기 챔피언·포지션을 저장·수정하고 선수·팀장에게 갱신한다', async t => {
+  const {call,adminCookie}=await fixture(t);
+  await call('/api/action',{type:'save-event',payload:{title:'기록 검증',kind:'스크림',start:'2027-01-02T18:00:00+09:00',teamA:'team-0',teamB:'team-1',bestOf:3}},adminCookie);
+  const state=(await call('/api/state',undefined,adminCookie)).value;
+  const event=state.events.find(e=>e.title==='기록 검증');
+  const members=state.players.filter(p=>['team-0','team-1'].includes(p.teamId));
+  const stats=members.map((p,i)=>({playerId:p.id,damage:10000+i,gold:9000,kills:3,deaths:2,assists:5,cs:120,position:p.position,championIds:['MasterYi']}));
+  assert.equal((await call('/api/action',{type:'save-result',payload:{eventId:event.id,scoreA:2,scoreB:0,gameCount:2,stats}},adminCookie)).status,200);
+  await call('/api/captain-pin',{teamId:'team-0',pin:'123456'},adminCookie);
+  const captain=await call('/api/login',{role:'captain',teamId:'team-0',pin:'123456'});
+  const ordinary=state.players.find(p=>p.kind==='player');
+  await call('/api/player-pin',{playerId:ordinary.id,pin:'123456'},adminCookie);
+  const player=await call('/api/login',{role:'player',playerId:ordinary.id,pin:'123456'});
+  const result=(await call('/api/state')).value.results.find(r=>r.eventId===event.id);
+  const payload={type:'update-result-roster',payload:{resultId:result.id,stats:stats.map(row=>({playerId:row.playerId,position:'TOP',championIds:['MasterYi','Sylas']}))}};
+  for(const cookie of ['',captain.cookie,player.cookie]) assert.equal((await call('/api/action',payload,cookie)).status,403);
+  const invalid=structuredClone(payload);invalid.payload.stats[0].position='invalid';
+  assert.equal((await call('/api/action',invalid,adminCookie)).status,400);
+  invalid.payload.stats[0].position='TOP';invalid.payload.stats[0].championIds=['invalid'];
+  assert.equal((await call('/api/action',invalid,adminCookie)).status,400);
+  assert.equal((await call('/api/action',payload,adminCookie)).status,200);
+  for(const cookie of ['',captain.cookie,player.cookie]) {
+    const next=(await call('/api/state',undefined,cookie)).value;
+    const row=next.results.find(r=>r.id===result.id).stats[0];
+    assert.equal(row.position,'TOP');assert.deepEqual(row.championIds,['MasterYi','Sylas']);
+    assert.equal(row.damage,stats[0].damage);assert.equal(row.kills,3);
+    assert.equal(next.players.find(p=>p.id===members[0].id).position,members[0].position);
+  }
+});
+test('운영자만 승인된 선수를 팀장으로 지정하고 기존 선수 PIN과 세션을 폐기한다', async t => {
+  const {call,adminCookie} = await fixture(t);
+  const before = (await call('/api/state',undefined,adminCookie)).value;
+  const player = before.players.find(p=>p.approved && p.kind==='player' && !p.teamId);
+  await call('/api/player-pin',{playerId:player.id,pin:'123456'},adminCookie);
+  const login = await call('/api/login',{role:'player',playerId:player.id,pin:'123456'});
+  const payload = {type:'promote-captain',payload:{playerId:player.id,teamName:'새 팀'}};
+  assert.equal((await call('/api/action',payload)).status,403);
+  assert.equal((await call('/api/action',payload,login.cookie)).status,403);
+  const promoted = await call('/api/action',payload,adminCookie);
+  assert.equal(promoted.status,200);
+  const person = promoted.value.players.find(p=>p.id===player.id);
+  const team = promoted.value.teams.find(t=>t.id===person.teamId);
+  assert.equal(person.kind,'captain');
+  assert.equal(team.captainId,player.id);
+  assert.equal(team.points,before.tierPoints[player.tier]);
+  assert.equal((await call('/api/state',undefined,login.cookie)).value.viewer.role,'viewer');
+  assert.equal((await call('/api/login',{role:'player',playerId:player.id,pin:'123456'})).status,401);
+  assert.equal((await call('/api/action',payload,adminCookie)).status,409);
+  await call('/api/action',{type:'publish-order'},adminCookie);
+  const nextPlayer=before.players.find(p=>p.kind==='player'&&p.id!==player.id);
+  assert.equal((await call('/api/action',{...payload,payload:{playerId:nextPlayer.id,teamName:'다른 팀'}},adminCookie)).status,409);
+});
+async function fixture(t, clock, responseReader, options = {}) {
   const dir = mkdtempSync(path.join(tmpdir(),'jeonscontest-test-'));
-  const server = createApp({ dataDir:dir,adminPin:pin, clock, responseReader });
+  const server = createApp({ dataDir:dir,demo:true,adminPin:pin, clock, responseReader, ...options });
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   t.after(async()=>{await new Promise(resolve=>server.close(resolve));rmSync(dir,{recursive:true,force:true});});
   const base='http://127.0.0.1:'+server.address().port;
@@ -53,9 +146,9 @@ test('실제 HTTP에서 세션·팀별 권한·비공개 밴·PIN 재확인을 �
   await call('/api/logout',{},cookies[0]);
   assert.equal((await call('/api/state',undefined,cookies[0])).value.viewer.role,'viewer');
 });
-test('정적 페이지 7개를 제공하고 운영 데이터·소스 노출을 차단한다',async t=>{
+test('정적 페이지와 스크림 지표 모듈을 제공하고 운영 데이터·소스 노출을 차단한다',async t=>{
   const {call}=await fixture(t);
-  for(const url of ['/','/home/Home.html','/participants/Participants.html','/auction/Auction.html','/draft/Draft.html','/teams/Teams.html','/schedule/Schedule.html','/results/Results.html','/assets/app.js','/assets/champions.json','/docs/SPEC.md']){
+  for(const url of ['/','/home/Home.html','/participants/Participants.html','/auction/Auction.html','/draft/Draft.html','/teams/Teams.html','/schedule/Schedule.html','/results/Results.html','/scrim/Scrim.html','/assets/scrim-stats.js','/assets/app.js','/assets/champions.json','/docs/SPEC.md']){
     const response=await call(url);assert.equal(response.status,200,url);
   }
   for(const url of ['/.data/auth.json','/server.js','/lib/tournament.js','/assets/../.data/auth.json','/assets/%2e%2e%2f.data/auth.json']){
@@ -91,8 +184,10 @@ test('동률이면 호명된 선수만 선택하고 낙찰 팀만 차감한다',
   assert.equal(s.auction.amount,50);
   assert.equal(s.auction.history.length,2);
   assert.equal((await call('/api/action',{type:'bid',payload:{playerId:'stale-player',amount:100}},cookies[0])).status,409);
-  const { readFileSync }=await import('node:fs');
-  const stored=JSON.parse(readFileSync(path.join(dir,'tournament.json'),'utf8'));
+  const { DatabaseSync }=await import('node:sqlite');
+  const db = new DatabaseSync(path.join(dir, 'demo.sqlite'), { readOnly: true });
+  const stored=JSON.parse(db.prepare("SELECT value FROM documents WHERE name = 'tournament'").get().value);
+  db.close();
   assert.deepEqual(stored.auction.leaders,s.auction.leaders);
   assert.equal(stored.auction.deadline,s.auction.deadline);
   assert.equal(stored.viewer,undefined);
