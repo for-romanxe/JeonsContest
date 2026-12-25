@@ -71,7 +71,7 @@ function tierEmblem(tier) {
   return tierName ? `<img class="tier-emblem" src="/public/images/tiers/${tierName}.png" alt="${esc(tier)}" title="${esc(tier)}">` : '';
 }
 function seasonRecord(person) {
-  return Number.isInteger(person.wins) && Number.isInteger(person.losses) ? `${person.wins}승 ${person.losses}패` : '미등록';
+  return Number.isInteger(person.wins) && Number.isInteger(person.losses) ? `${person.wins}승 ${person.losses}패` : '전적 기록 없음';
 }
 function durationText(seconds) {
   return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
