@@ -220,12 +220,17 @@ html{scroll-padding-top:150px}button,input,select{scroll-margin-top:150px}.champ
 .schedule-more{color:var(--muted);font-size:13px;font-weight:400}
 .schedule-item button:hover .schedule-more{color:var(--gold)}
 .schedule-more>span{display:inline-block;transition:transform 250ms ease}
-.schedule-item.open .schedule-more>span{transform:rotate(180deg)}
+.open>* .schedule-more>span{transform:rotate(180deg)}
 .schedule-details{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows 250ms ease,visibility 250ms}
-.schedule-item.open .schedule-details{grid-template-rows:1fr;visibility:visible}
+.open>.schedule-details{grid-template-rows:1fr;visibility:visible}
 .schedule-details>div{overflow:hidden;padding-left:120px;font-size:14px;line-height:1.8}
 .schedule-details p{margin:0 0 8px}
 .schedule-details>div>:last-child{margin-bottom:20px}
+main .points-panel h2{margin:0}
+.points-panel h2 button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;padding:0;text-align:left;color:var(--ink);background:transparent;border:0;font-weight:700}
+.points-panel h2 button:hover .schedule-more{color:var(--gold)}
+.points-panel .schedule-details>div{padding-left:0}
+.points-panel .table-wrap{margin:12px 0 0}
 @media(max-width:760px){.schedule-item button{grid-template-columns:76px minmax(0,1fr) auto;gap:10px}.schedule-details>div{padding-left:0}}
 .home-upcoming{max-width:1440px;margin:0 auto;padding:0 28px 48px}
 .upcoming-notice{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:center;border-top:2px solid var(--gold);border-bottom:1px solid var(--line);background:var(--panel);padding:32px}
