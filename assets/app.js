@@ -253,15 +253,13 @@ function renderSchedule() {
   const y = ui.year, m = ui.month, today = new Date(now() + 9 * 3600000).toISOString().slice(0, 10), first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
   const eventDate = e => e.start.slice(0, 10);
   const monthEvents = [...state.events].filter(e => e.start.startsWith(`${y}-${String(m + 1).padStart(2, '0')}`)).sort((a, b) => a.start.localeCompare(b.start));
-  const mobileAgenda = `<div class="mobile-agenda">${monthEvents.length ? monthEvents.map(e => `<button type="button" class="agenda-event" data-action="schedule-details" data-id="${esc(e.id)}"><time datetime="${esc(e.start)}">${Number(e.start.slice(8, 10))}일 <span>${e.start.slice(11, 16)}</span></time><span>${esc(e.kind === '스크림' ? e.title.match(/모의 스크림 \d+차$/)?.[0] || e.title : e.title)}</span></button>`).join('') : '<p class="muted">이번 달에는 등록된 일정이 없습니다.</p>'}</div>`;
+  const mobileAgenda = `<div class="mobile-agenda">${monthEvents.length ? monthEvents.map(e => `<button type="button" class="agenda-event" data-action="schedule-details" data-id="${esc(e.id)}"><time datetime="${esc(e.start)}">${Number(e.start.slice(8, 10))}일 <span>${e.start.slice(11, 16)}</span></time><span>${esc(e.title)}</span></button>`).join('') : '<p class="muted">이번 달에는 등록된 일정이 없습니다.</p>'}</div>`;
   const cells = Array.from({ length: Math.ceil((first + days) / 7) * 7 }, (_, i) => {
     const day = i - first + 1;
     if (day < 1 || day > days) return '<div class="day empty"></div>';
     const date = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
     return `<div class="day ${date === today ? 'today' : ''}"><time datetime="${date}">${day}</time>${state.events.filter(e => eventDate(e) === date).map(e => {
-      const scrimTitle = e.title.match(/모의 스크림 \d+차$/)?.[0];
-      const label = e.kind === '스크림' && scrimTitle ? `${e.start.slice(11, 16)} ${esc(scrimTitle)}`
-        : e.kind === '접수' || ['season1-contact-open', 'season1-contact-close'].includes(e.id) ? `${e.start.slice(11, 16)} ${esc(e.title)}`
+      const label = e.kind === '접수' || (e.kind === '스크림' && e.title.endsWith('모의 스크림')) || ['season1-contact-open', 'season1-contact-close'].includes(e.id) ? `${e.start.slice(11, 16)} ${esc(e.title)}`
         : `${e.start.slice(11, 16)} ${esc(e.kind)}<br>${esc(e.title)}`;
       return `<button type="button" class="calendar-event" data-action="schedule-details" data-id="${esc(e.id)}">${label}</button>`;
     }).join('')}</div>`;
