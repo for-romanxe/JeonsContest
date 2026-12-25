@@ -104,9 +104,13 @@ function teamCards() {
 function priorityText() {
   const p = state.priority;
   if (state.viewer.role === 'viewer') return '진영 선택 우선권은 경매 종료 후 확인할 수 있습니다.';
-  if (p.status === 'pending') return '경매 종료 후 잔여 포인트 1위 팀에 진영 선택 우선권이 부여됩니다. 포인트가 같으면 팀장 티어가 더 낮은 팀이 우선합니다.';
+  if (p.status === 'pending') return '';
   if (p.status === 'tie') return p.teamIds.map(teamName).join(', ') + (p.reason === 'unknown-captain-tier' ? ' — 팀장 티어 확인이 필요합니다.' : ' — 잔여 포인트와 팀장 티어가 모두 같아 운영진 확인이 필요합니다.');
   return teamName(p.teamIds[0]) + (p.reason === 'captain-tier' ? ' — 잔여 포인트 동률 중 팀장 티어가 더 낮아 진영 선택 우선권' : ' — 잔여 포인트 1위 · 예선·본선 진영 선택 우선권');
+}
+function priorityInfo() {
+  const text = priorityText(), open = ui.openEvents.has('priority-info');
+  return `<div class="priority-info ${open ? 'open' : ''}">${text ? `<p class="gold">${esc(text)}</p>` : ''}<button type="button" id="toggle-priority-info" data-action="toggle-event" data-id="priority-info" aria-expanded="${open}" aria-controls="priority-info">진영 선택 우선권이란? <span class="schedule-more"><span aria-hidden="true">⌄</span></span></button><div class="schedule-details" id="priority-info"><div><p>경매 종료 후 잔여 포인트 1위 팀에 진영 선택 우선권이 부여됩니다. 포인트가 같으면 팀장 티어가 더 낮은 팀이 우선합니다.</p></div></div></div>`;
 }
 function renderHome() {
   renderUpcomingNotice();
@@ -122,9 +126,8 @@ function renderUpcomingNotice() {
   if (container.dataset.noticeKey === key) return;
   container.dataset.noticeKey = key;
   const dateLabel = value => new Intl.DateTimeFormat('ko-KR', {
-    timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'short',
-    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
-  }).format(new Date(value));
+    timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'short'
+  }).format(new Date(value.slice(0, 10) + 'T00:00:00+09:00')) + ' ' + value.slice(11, 16);
   const event = notice.event;
   const label = { registration: '접수 중', current: '진행 중인 일정', upcoming: '다가오는 일정', complete: '대회 일정' }[notice.status];
   const title = notice.status === 'registration' ? '현재 참가 신청 접수 중입니다'
@@ -182,7 +185,7 @@ function renderAuction() {
     ${panel('진행 안내', `<p class="muted">운영자가 명단을 승인한 뒤 무작위 호명 순서를 공개하고 경매를 시작합니다.</p><div class="stack">${btn('랜덤 순서 추첨·공개', 'publish-order', !isAdmin() || a.status !== 'setup')}${btn('경매 시작', 'start-auction', !isAdmin() || a.status !== 'published', true)}${isAdmin() ? btn('선수 PIN 관리', 'open-player-pin') : ''}<a href="/teams/Teams.html" class="btn">팀 명단·라인 스왑</a></div><p class="muted">한 바퀴가 끝나면 유찰 선수만 최초 공개 순서대로 다시 경매합니다. 포인트는 남은 금액을 그대로 사용합니다.</p>`)}</section>` +
     panel((a.round || 1) > 1 ? a.round + '회차 재경매 순서' : '사전 공개 호명 순서', order.length ? `<ol class="order-list">${order.map((id, i) => `<li class="${i === a.index && nomineeVisible ? 'current' : i < a.index ? 'past' : ''}">${playerLabel(player(id))} · ${preferences[player(id)?.position]}</li>`).join('')}</ol>` : '<p class="muted">운영자가 순서를 공개하면 모든 참가자가 여기서 확인할 수 있습니다.</p>') +
     `<section><h2 style="margin-bottom:16px">팀별 예산과 명단</h2>${teamCards()}</section>` +
-    panel('진영 선택 우선권', `<p class="gold">${esc(priorityText())}</p>`) +
+    panel('진영 선택 우선권', priorityInfo()) +
     (a.passed.length ? panel('유찰 선수', `<p class="muted">${a.passed.map(id => playerLabel(player(id))).join(' / ')}</p><p class="muted">미낙찰 선수는 다음 회차에도 재경매합니다. 낙찰된 선수는 재경매 명단에서 제외합니다.</p>`) : '') +
     panel('입찰·낙찰 기록', a.history.length ? `<div class="table-wrap"><table><thead><tr><th>구분</th><th>선수</th><th>팀</th><th>금액</th><th>접수 시각</th></tr></thead><tbody>${a.history.slice(0, 40).map(h => `<tr><td class="gold">${esc(h.type)}${h.round ? ' · ' + h.round + '회차' : ''}</td><td>${h.playerId ? playerLabel(player(h.playerId)) : esc(h.description || '—')}</td><td>${h.teamId ? esc(teamName(h.teamId)) : '—'}</td><td>${h.amount || 0}P</td><td>${new Date(h.at).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul' })}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">아직 입찰 기록이 없습니다.</p>');
 }
@@ -190,7 +193,7 @@ function renderTeams() {
   const a = state.auction;
   const swappable = a.status === 'finished' && !state.swapLocked && !state.tournamentStarted;
   $('#app').innerHTML = heading('팀 정보', state.tournamentStarted ? '대회 진행 중 · 포지션 최종 확정' : a.status === 'finished' ? state.swapLocked ? '포지션 최종 확정 · 대회 종료까지 변경 불가' : '경매 종료 · 20분 동안 팀 내 포지션 교환 가능' : '경매에서 영입한 선수들이 팀 명단에 반영됩니다.', `<span class="badge">${state.tournamentStarted ? '대회 진행 중' : '팀 구성 단계'}</span>`) +
-    `<div class="notice">${a.status === 'finished' ? `라인 스왑 ${state.swapLocked ? '종료' : '남은 시간 <strong data-countdown="' + a.swapDeadline + '"></strong>'}` : '라인 스왑은 전체 경매 종료 직후부터 20분간 열립니다.'}<br>${esc(priorityText())}</div>` + teamCards() +
+    `<div class="notice">${a.status === 'finished' ? `라인 스왑 ${state.swapLocked ? '종료' : '남은 시간 <strong data-countdown="' + a.swapDeadline + '"></strong>'}` : '라인 스왑은 전체 경매 종료 직후부터 20분간 열립니다.'}${priorityInfo()}</div>` + teamCards() +
     (swappable ? `<section class="two-col">${state.teams.filter(t => canTeam(t.id)).map(t => panel(esc(t.name) + ' 라인 스왑', `<form class="swap-form stack" data-team="${t.id}">${field('선수 1', 'first-' + t.id, select('first-' + t.id, options(members(t.id).map(p => [p.id, p.nickname + ' / ' + pos[p.position]]))))}${field('선수 2', 'second-' + t.id, select('second-' + t.id, options(members(t.id).map(p => [p.id, p.nickname + ' / ' + pos[p.position]]), members(t.id)[1]?.id)))}<button class="btn primary">두 선수 포지션 교환</button></form>`)).join('')}</section>` : '') +
     (isAdmin() ? panel('대회 진행', `<p class="muted">모든 팀이 5명을 확보하고 20분 스왑 시간이 끝나면 대회를 시작할 수 있습니다.</p>${btn('대회 시작 · 라인 고정', 'start-tournament', state.tournamentStarted || !state.swapLocked || state.teams.some(t => members(t.id).length !== 5), true)}`) : '');
 }
@@ -217,7 +220,7 @@ function renderDraft() {
   const candidates = champions.filter(c => (ui.championPosition === 'all' || c.positions.includes(ui.championPosition)) && (c.name.toLowerCase().includes(ui.championSearch.toLowerCase()) || c.id.toLowerCase().includes(ui.championSearch.toLowerCase())));
   const chosen = side ? ui.privateBans[side] : [];
   const status = privateStage ? '양 팀 밴 5개 비공개 선택 · 양 팀 확정 후 동시 공개' : g.phase === 'complete' ? '밴픽 완료 · 운영자 경기 결과 입력 대기' : (side === 'BLUE' ? '블루' : '레드') + ' 팀 차례 · ' + (s.step?.label || '');
-  html += `<div class="row between"><div class="row"><span class="badge">${labelMode(s.mode)}</span><span class="muted">${s.bestOf}판 ${Math.ceil(s.bestOf / 2)}선승제 · ${s.games.length}세트</span></div><span class="muted">${esc(priorityText())}</span></div><div class="draft-status">${status}</div>`;
+  html += `<div class="row between"><div class="row"><span class="badge">${labelMode(s.mode)}</span><span class="muted">${s.bestOf}판 ${Math.ceil(s.bestOf / 2)}선승제 · ${s.games.length}세트</span></div></div>${priorityInfo()}<div class="draft-status">${status}</div>`;
   html += `<section class="draft-desk">${sideBoard('BLUE')}<section class="panel draft-center stack">${privateStage && isAdmin() ? field('조작할 진영 (운영자)', 'admin-side', select('admin-side', options([['BLUE', '블루 진영'], ['RED', '레드 진영']], ui.adminSide))) : ''}${field('챔피언 검색', 'champion-search', input('champion-search', 'search', `value="${esc(ui.championSearch)}" placeholder="챔피언 이름 검색"`))}<div class="actions" role="group" aria-label="챔피언 라인 필터">${[['all','전체'],['top','탑'],['jungle','정글'],['mid','미드'],['adc','원딜'],['support','서포터']].map(([id, label]) => `<button type="button" class="btn small ${ui.championPosition === id ? 'primary' : ''}" data-action="champion-position" data-position="${id}" aria-pressed="${ui.championPosition === id}">${label}</button>`).join('')}</div><div class="champion-grid">${candidates.map(c => {
     const selected = privateStage ? chosen.includes(c.id) : ui.selected === c.id;
     const disabled = !canChoose || used.includes(c.id) || restricted.includes(c.id);
@@ -235,11 +238,11 @@ function eventDetails(event) {
 }
 function scheduleItem(event) {
   const open = ui.openEvents.has(event.id);
-  const date = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', weekday: 'short' }).format(new Date(event.start));
+  const date = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', weekday: 'short' }).format(new Date(event.start.slice(0, 10) + 'T00:00:00+09:00'));
   return `<article class="schedule-item ${open ? 'open' : ''}" data-event="${esc(event.id)}"><h3><button type="button" id="toggle-${esc(event.id)}" data-action="toggle-event" data-id="${esc(event.id)}" aria-expanded="${open}" aria-controls="details-${esc(event.id)}"><time datetime="${esc(event.start)}">${esc(date)}</time><span>${esc(event.title)}</span><span class="schedule-more">세부사항 <span aria-hidden="true">⌄</span></span></button></h3><div class="schedule-details" id="details-${esc(event.id)}"><div>${eventDetails(event)}</div></div></article>`;
 }
 function openScheduleStage() {
-  const stage = { '#qualifier': ['season1-qualifier-1', 'season1-qualifier-2'], '#finals': ['season1-quarterfinal', 'season1-semifinal', 'season1-final'] }[location.hash];
+  const stage = { '#qualifier': ['season1-qualifier'], '#finals': ['season1-quarterfinal', 'season1-semifinal', 'season1-final'] }[location.hash];
   const events = stage ? state.events.filter(event => stage.includes(event.id)) : [];
   if (!events.length) return;
   events.forEach(event => ui.openEvents.add(event.id));
@@ -259,7 +262,7 @@ function renderSchedule() {
     if (day < 1 || day > days) return '<div class="day empty"></div>';
     const date = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
     return `<div class="day ${date === today ? 'today' : ''}"><time datetime="${date}">${day}</time>${state.events.filter(e => eventDate(e) === date).map(e => {
-      const label = e.kind === '접수' || (e.kind === '스크림' && e.title.endsWith('모의 스크림')) || ['season1-contact-open', 'season1-contact-close'].includes(e.id) ? `${e.start.slice(11, 16)} ${esc(e.title)}`
+      const label = e.kind === '접수' || (e.kind === '스크림' && e.title.endsWith('스크림')) || ['season1-contact-open', 'season1-contact-close'].includes(e.id) ? `${e.start.slice(11, 16)} ${esc(e.title)}`
         : `${e.start.slice(11, 16)} ${esc(e.kind)}<br>${esc(e.title)}`;
       return `<button type="button" class="calendar-event" data-action="schedule-details" data-id="${esc(e.id)}">${label}</button>`;
     }).join('')}</div>`;
@@ -564,7 +567,7 @@ document.addEventListener('click', async event => {
       const open = !ui.openEvents.has(button.dataset.id);
       ui.openEvents[open ? 'add' : 'delete'](button.dataset.id);
       button.setAttribute('aria-expanded', open);
-      button.closest('.schedule-item, .points-panel').classList.toggle('open', open);
+      button.closest('.schedule-item, .points-panel, .priority-info').classList.toggle('open', open);
     } else if (action === 'edit-result-roster' && isAdmin()) {
       const result = state.results.find(result => result.id === button.dataset.id);
       if (!result) return;

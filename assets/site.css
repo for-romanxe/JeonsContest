@@ -231,6 +231,11 @@ main .points-panel h2{margin:0}
 .points-panel h2 button:hover .schedule-more{color:var(--gold)}
 .points-panel .schedule-details>div{padding-left:0}
 .points-panel .table-wrap{margin:12px 0 0}
+.priority-info>p{margin:0}
+.priority-info button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0;color:var(--ink);background:transparent;border:0;font-size:13px;font-weight:700}
+.priority-info button:hover,.priority-info button:hover .schedule-more{color:var(--gold)}
+.priority-info .schedule-details>div{padding-left:0;font-size:13px}
+.priority-info .schedule-details p{margin:0}
 @media(max-width:760px){.schedule-item button{grid-template-columns:76px minmax(0,1fr) auto;gap:10px}.schedule-details>div{padding-left:0}}
 .home-upcoming{max-width:1440px;margin:0 auto;padding:0 28px 48px}
 .upcoming-notice{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:center;border-top:2px solid var(--gold);border-bottom:1px solid var(--line);background:var(--panel);padding:32px}
