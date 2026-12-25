@@ -51,7 +51,9 @@ html{scroll-padding-top:150px}button,input,select{scroll-margin-top:150px}.champ
 }
 
 .tier-emblem{width:96px;height:96px;object-fit:contain;flex-shrink:0}
-.participant-rank{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.participant-table td{white-space:nowrap}
+.participant-rank{display:grid;grid-template-columns:44px auto;justify-content:start;align-items:center;gap:8px}
+.participant-tier{grid-column:2}
 .participant-rank .tier-emblem{width:44px;height:44px}
 .calendar button.calendar-event{width:100%;text-align:left;color:var(--ink);cursor:pointer}
 .calendar button.calendar-event:hover,.calendar button.calendar-event:focus-visible{border-left-color:var(--ink);background:#263553}
@@ -310,13 +312,13 @@ main .points-panel h2{margin:0}
   .participant-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .participant-table tbody{display:grid;gap:16px}
   .participant-table tr{border-top:2px solid var(--line)}
-  .participant-table td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;overflow-wrap:anywhere}
+  .participant-table td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;white-space:normal;overflow-wrap:anywhere}
   .participant-table td::before{content:attr(data-label);color:var(--muted);font-size:11px;flex-shrink:0}
   .participant-table td:first-child{display:block;padding:14px 0}
   .participant-table td:first-child::before{display:none}
   .participant-table td:last-child .btn+.btn{margin-left:6px}
-  .participant-rank{flex-wrap:wrap;white-space:normal;gap:6px}
-  .participant-rank>.player-label{flex-basis:100%;font-size:15px}
+  .participant-rank{grid-template-columns:38px auto;gap:6px}
+  .participant-table .player-label{font-size:15px}
   .participant-rank .tier-emblem{width:38px;height:38px}
   .table-wrap{max-width:100%;overscroll-behavior-x:contain}
   .draft-status{font-size:15px}
