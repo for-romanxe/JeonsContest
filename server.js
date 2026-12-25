@@ -2,7 +2,7 @@ import { createResponseReader } from './lib/form-responses.js';
 import { addDemoRecords } from './lib/demo.js';
 import { openStore, separateLiveState } from './lib/storage.js';
 import { createBackup } from './lib/backups.js';
-import { addSeasonSchedule } from './lib/season-schedule.js';
+import { addSeasonSchedule, mergeBalancedScrims } from './lib/season-schedule.js';
 import { validateResultImages, aggregateResultImages } from './lib/result-images.js';
 import { createCodexResultReader } from './lib/codex-result-reader.js';
 import { createResultWorker } from './lib/result-worker.js';
@@ -30,6 +30,7 @@ export function createApp({ dataDir = path.join(root, '.data'), demo = false, ad
   let state = saved || initialState || (legacy && separateLiveState(legacy)) || createState({ demo });
   if (addDemoRecords(state)) state.version++;
   addSeasonSchedule(state);
+  mergeBalancedScrims(state);
   store.save('tournament', state);
   let auth = store.load('auth') || (!demo && store.legacyJson('auth')) || { admin: null, captains: {} };
   auth.captains = Object.fromEntries(Object.entries(auth.captains).filter(([id]) => state.teams.some(team => team.id === id)));

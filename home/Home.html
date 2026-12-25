@@ -198,7 +198,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <section class="relative overflow-hidden border-b border-gold-rule arena-grid-bg hero-cinematic">
       <div class="spotlight-radial">
         <div class="max-w-[1440px] mx-auto px-gutter-md lg:px-gutter-xl py-section lg:py-16 grid lg:grid-cols-2 items-center gap-gutter-xl">
-          <img src="/public/images/jeonnatdae-season1.png" alt="전준영이 낳은 대회 SEASON 1 공식 엠블럼" class="block w-64 sm:w-80 max-w-full h-auto object-contain">
+          <div class="hero-brand">
+            <img src="/public/images/jeonnatdae-season1.png" alt="전준영이 낳은 대회 SEASON 1 공식 엠블럼" class="block w-64 sm:w-80 max-w-full h-auto object-contain">
+            <a data-apply-link hidden href="https://docs.google.com/forms/d/e/1FAIpQLSdztojqqyKSNZ9SnmRge_8oZJkZEjaxHvOHNCAYLm-c9toFkA/viewform" target="_blank" rel="noopener" class="btn primary hero-apply">참가 신청하기</a>
+          </div>
           <section aria-labelledby="hero-chat-title" class="border-l border-gold-rule pl-gutter-md lg:pl-gutter-lg">
             <h2 id="hero-chat-title" class="sr-only">팀 채팅</h2>
             <ul class="hero-chat space-y-1 text-body-md sm:text-body-lg text-on-surface">
@@ -223,9 +226,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-sm mb-gutter-lg">
         <div>
           <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">대회 진행 흐름</h2>
-          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-balance">참가자 등록부터 팀 결성, 모의 밴픽까지 네 단계로 진행됩니다.</p>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-balance">참가 신청부터 팀 결성, 예선과 본선까지 네 단계로 진행됩니다.</p>
         </div>
-        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">각 단계를 눌러 체험 화면으로 이동할 수 있습니다</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">각 단계의 링크를 눌러 해당 화면으로 이동할 수 있습니다</span>
       </div>
 
       <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
@@ -238,10 +241,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">참가 신청</h3>
             <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">소환사 닉네임, 티어, 주·부 포지션과 가능 시간대를 등록합니다.</p>
           </div>
-          <a href="../participants/Participants.html" class="inline-flex items-center gap-gutter-xs text-primary font-label text-label-md hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-            <span data-design-text-token="label-md">참가자 명단 보기</span>
-            <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
-          </a>
+          <div class="flex flex-wrap gap-gutter-lg">
+            <a data-apply-link hidden href="https://docs.google.com/forms/d/e/1FAIpQLSdztojqqyKSNZ9SnmRge_8oZJkZEjaxHvOHNCAYLm-c9toFkA/viewform" target="_blank" rel="noopener" class="inline-flex items-center gap-gutter-xs text-primary font-label text-label-md hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+              <span data-design-text-token="label-md">참가 신청하기</span>
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+            </a>
+            <a href="../participants/Participants.html" class="inline-flex items-center gap-gutter-xs text-primary font-label text-label-md hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+              <span data-design-text-token="label-md">참가자 명단 보기</span>
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
         </li>
 
         <li class="flow-step flow-step-2 bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
@@ -274,15 +283,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-gutter-sm">
             <div class="flex items-center justify-between">
               <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums">STEP 04</span>
-              <span class="material-symbols-outlined text-on-surface-variant text-title-md" aria-hidden="true">sports_esports</span>
+              <span class="material-symbols-outlined text-on-surface-variant text-title-md" aria-hidden="true">trophy</span>
             </div>
-            <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">모의 밴픽</h3>
-            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">하드·소프트 피어리스와 비공개 동시 밴을 체험합니다.</p>
+            <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">예선 · 본선</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">예선을 거쳐 본선에서 우승 팀을 가립니다. 모든 경기는 하드 피어리스로 진행합니다.</p>
           </div>
-          <a href="../draft/Draft.html" class="inline-flex items-center gap-gutter-xs text-primary font-label text-label-md hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-            <span data-design-text-token="label-md">모의 밴픽 열기</span>
-            <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
-          </a>
+          <div class="flex flex-wrap gap-gutter-lg">
+            <a href="../schedule/Schedule.html#qualifier" class="inline-flex items-center gap-gutter-xs text-primary font-label text-label-md hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+              <span data-design-text-token="label-md">예선 일정</span>
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+            </a>
+            <a href="../schedule/Schedule.html#finals" class="inline-flex items-center gap-gutter-xs text-primary font-label text-label-md hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+              <span data-design-text-token="label-md">본선 일정</span>
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
         </li>
       </ol>
       </div>

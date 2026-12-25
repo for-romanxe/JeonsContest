@@ -5,9 +5,10 @@ import { buildScrimStats, sortScrimRows } from './scrim-stats.js';
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 const pos = { TOP: '탑', JGL: '정글', MID: '미드', ADC: '원딜', SUP: '서포터' };
+const preferences = { ...pos, ANY: '상관없음' };
 const routes = [['home', 'Home', '대회 홈'], ['participants', 'Participants', '참가자'], ['teams', 'Teams', '팀 정보'], ['draft', 'Draft', '모의 밴픽'], ['schedule', 'Schedule', '일정 달력'], ['results', 'Results', '경기 결과'], ['scrim', 'Scrim', '스크림 지표']];
 const page = document.body.dataset.page;
-const ui = { search: '', position: '', championSearch: '', championPosition: 'all', selected: null, privateBans: { BLUE: [], RED: [] }, adminSide: 'BLUE', month: new Date().getMonth(), year: new Date().getFullYear(), bid: null };
+const ui = { search: '', position: '', championSearch: '', championPosition: 'all', selected: null, privateBans: { BLUE: [], RED: [] }, adminSide: 'BLUE', month: new Date().getMonth(), year: new Date().getFullYear(), bid: null, openEvents: new Set() };
 ui.scrim = { tab: 'players', period: 'all', from: '', to: '', position: '', team: '', search: '', minimum: 1, sort: 'games', direction: 'desc', heat: true };
 let state, champions = [], offset = 0, refreshing = false;
 const team = id => state.teams.find(t => t.id === id);
@@ -24,6 +25,8 @@ const labelMode = mode => ({ hard: '하드 피어리스', soft: '소프트 피�
 const options = (items, value) => items.map(([id, name]) => `<option value="${esc(id)}" ${id === value ? 'selected' : ''}>${esc(name)}</option>`).join('');
 const teamOptions = value => options(state.teams.map(t => [t.id, t.name]), value);
 const positionOptions = value => options(Object.entries(pos), value);
+const preferenceOptions = value => options(Object.entries(preferences), value);
+const tierText = person => (person?.tier || '') + (person?.tier === '마스터' && Number.isInteger(person.lp) ? ` ${person.lp}LP` : '');
 const tierOptions = value => options(Object.keys(state.tierPoints).map(t => [t, t]), value);
 const btn = (text, action, disabled = false, primary = false, extra = '') => `<button type="button" class="btn ${primary ? 'primary' : ''}" data-action="${action}" ${disabled ? 'disabled' : ''} ${extra}>${text}</button>`;
 const field = (label, id, control) => `<label class="field" for="${id}"><span>${label}</span>${control}</label>`;
@@ -93,10 +96,10 @@ function playerLabel(person) {
 }
 function teamCards() {
   const showPoints = state.viewer.role !== 'viewer';
-  return `<div class="team-grid">${state.teams.map(t => panel(esc(t.name), `${showPoints ? `<div class="row between"><span class="muted">초기 ${t.initialPoints.toLocaleString()}P</span><strong class="gold number">잔여 ${t.points.toLocaleString()}P</strong></div>` : ''}${showPoints && page === 'auction' ? `<p class="muted">입찰 중 ${t.reservedPoints.toLocaleString()}P · 사용 가능 ${t.availablePoints.toLocaleString()}P</p>` : ''}<p class="muted">${members(t.id).length}/5명 · 팀장 ${esc(player(t.captainId)?.tier)}</p><ul class="roster">${Object.keys(pos).map(position => {
+  return `<div class="team-grid">${state.teams.map(t => panel(esc(t.name), `${showPoints ? `<div class="row between"><span class="muted">초기 ${t.initialPoints.toLocaleString()}P</span><strong class="gold number">잔여 ${t.points.toLocaleString()}P</strong></div>` : ''}${showPoints && page === 'auction' ? `<p class="muted">입찰 중 ${t.reservedPoints.toLocaleString()}P · 사용 가능 ${t.availablePoints.toLocaleString()}P</p>` : ''}<p class="muted">${members(t.id).length}/5명 · 팀장 ${esc(tierText(player(t.captainId)))}</p><ul class="roster">${Object.keys(pos).map(position => {
     const p = members(t.id).find(m => m.position === position);
     return `<li><span class="pos">${position}</span><span>${playerLabel(p)}</span><span class="muted">${p ? p.kind === 'captain' ? '팀장' : showPoints ? p.price + 'P' : '선수' : '—'}</span></li>`;
-  }).join('')}</ul>`)).join('')}</div>`;
+  }).join('')}${members(t.id).filter(p => p.position === 'ANY').map(p => `<li><span class="pos">ANY</span><span>${playerLabel(p)}</span><span class="muted">${p.kind === 'captain' ? '팀장' : showPoints ? p.price + 'P' : '선수'} · 상관없음</span></li>`).join('')}</ul>`)).join('')}</div>`;
 }
 function priorityText() {
   const p = state.priority;
@@ -114,6 +117,7 @@ function renderUpcomingNotice() {
   const container = $('#upcoming-schedule');
   if (!container) return;
   const notice = upcomingEvent(state.events, now());
+  document.querySelectorAll('[data-apply-link]').forEach(link => { link.hidden = notice.status !== 'registration'; });
   const key = JSON.stringify(notice);
   if (container.dataset.noticeKey === key) return;
   container.dataset.noticeKey = key;
@@ -153,7 +157,7 @@ function renderParticipants() {
   const list = participants.filter(p => p.approved && ((p.name || '').toLowerCase().includes(ui.search.toLowerCase()) || p.nickname.toLowerCase().includes(ui.search.toLowerCase()) ) && (!ui.position || p.position === ui.position));
   $('#app').innerHTML = heading('참가자 정보', '운영진이 참가를 확정한 명단입니다.') +
     (isAdmin() ? formApplications() : '') +
-    `<section class="panel stack"><div class="row">${field('닉네임 검색', 'player-search', input('player-search', 'search', `value="${esc(ui.search)}" placeholder="닉네임#태그"`))}${field('포지션', 'position-filter', select('position-filter', '<option value="">전체</option>' + positionOptions(ui.position)))}<span class="muted">표시 ${list.length}명</span></div><div class="table-wrap"><table><thead><tr><th>닉네임 · 티어 · 시즌 전적</th><th>주 / 부 포지션</th><th>지원 구분</th><th>팀 / 승인 상태</th><th>참가 가능 시간</th>${isAdmin() ? '<th>관리</th>' : ''}</tr></thead><tbody>${list.map(p => `<tr><td><div class="participant-rank">${playerLabel(p)}${tierEmblem(p.tier)}<span class="participant-tier">${esc(p.tier)}</span><span class="muted" title="이번 시즌 전적">${seasonRecord(p)}</span></div></td><td>${pos[p.position]} / ${pos[p.secondary]}</td><td>${p.kind === 'captain' ? '팀장' : '선수'}</td><td>${!p.approved ? '<span class="gold">승인 대기</span>' : esc(teamName(p.teamId))}</td><td>${esc(p.availability)}</td>${isAdmin() ? `<td>${btn('수정', 'edit-participant', false, false, `data-id="${esc(p.id)}"`)}${state.auction.status === 'setup' && p.kind === 'player' && !p.teamId ? btn('팀장 지정', 'promote-captain', false, false, `data-id="${esc(p.id)}"`) : ''}</td>` : ''}</tr>`).join('')}</tbody></table></div></section>` +
+    `<section class="panel stack"><div class="row">${field('닉네임 검색', 'player-search', input('player-search', 'search', `value="${esc(ui.search)}" placeholder="닉네임#태그"`))}${field('포지션', 'position-filter', select('position-filter', '<option value="">전체</option>' + preferenceOptions(ui.position)))}<span class="muted">표시 ${list.length}명</span></div><div class="table-wrap"><table><thead><tr><th>닉네임 · 티어 · 시즌 전적</th><th>주 / 부 포지션</th><th>지원 구분</th><th>팀 / 승인 상태</th>${isAdmin() ? '<th>관리</th>' : ''}</tr></thead><tbody>${list.map(p => `<tr><td><div class="participant-rank">${playerLabel(p)}${tierEmblem(p.tier)}<span class="participant-tier">${esc(tierText(p))}</span><span class="muted" title="이번 시즌 전적">${seasonRecord(p)}</span></div></td><td>${preferences[p.position]} / ${preferences[p.secondary]}</td><td>${p.kind === 'captain' ? '팀장' : '선수'}</td><td>${!p.approved ? '<span class="gold">승인 대기</span>' : esc(teamName(p.teamId))}</td>${isAdmin() ? `<td>${btn('수정', 'edit-participant', false, false, `data-id="${esc(p.id)}"`)}${state.auction.status === 'setup' && p.kind === 'player' && !p.teamId ? btn('팀장 지정', 'promote-captain', false, false, `data-id="${esc(p.id)}"`) : ''}${team(p.teamId)?.captainId === p.id ? btn('팀 이름 수정', 'rename-team', false, false, `data-id="${esc(p.teamId)}"`) : ''}</td>` : ''}</tr>`).join('')}</tbody></table></div></section>` +
     (isAdmin() ? panel('참가 승인', participants.filter(p => !p.approved).map(p => `<div class="application row between"><span>${esc(p.nickname)} · ${p.kind === 'captain' ? '팀장 지원 · ' + state.tierPoints[p.tier] + 'P' : '선수 지원'}</span>${btn('승인', 'approve', false, false, `data-id="${p.id}"`)}</div>`).join('') || '<p class="muted">승인 대기 중인 참가자가 없습니다.</p>') : '') +
     panel('팀장 티어별 지급 포인트', `<div class="table-wrap"><table><thead><tr><th>티어</th><th>초기 포인트</th></tr></thead><tbody>${[['마스터',2000],['다이아 I~II',2100],['다이아 III~에메랄드 I',2200],['에메랄드 II~III',2250],['에메랄드 IV~플래티넘 II',2300],['플래티넘 III~골드 I',2400],['골드 II~실버 IV',2500]].map(([tier, points]) => `<tr><td>${esc(tier)}</td><td class="number gold">${points.toLocaleString()}P</td></tr>`).join('')}</tbody></table></div>`);
 }
@@ -170,13 +174,13 @@ function renderAuction() {
     <div class="actions">${a.leaders.map(id => btn(esc(teamName(id)) + (canChoose ? ' 선택' : ''), 'choose-auction-team', !canChoose, true,
       `data-team="${esc(id)}" data-player="${esc(nominee.id)}"`)).join('')}</div>
     <p class="muted">${canChoose ? '팀을 선택하면 낙찰이 확정됩니다.' : '호명된 선수가 본인 PIN으로 로그인해 선택하면 경매가 이어집니다.'}</p>`) : '';
-  const reason = a.status !== 'running' ? '경매가 시작되면 입찰할 수 있습니다.' : !mine ? '팀장으로 로그인하면 입찰할 수 있습니다.' : mine.points < minimumBid ? '사용 가능한 포인트가 부족합니다.' : members(mine.id).some(p => p.position === nominee?.position) ? '이미 확보한 포지션입니다. 이 선수에게 입찰할 수 없습니다.' : members(mine.id).length >= 5 ? '5인 팀 구성이 완료되었습니다.' : '';
+  const reason = a.status !== 'running' ? '경매가 시작되면 입찰할 수 있습니다.' : !mine ? '팀장으로 로그인하면 입찰할 수 있습니다.' : mine.points < minimumBid ? '사용 가능한 포인트가 부족합니다.' : nominee?.position !== 'ANY' && members(mine.id).some(p => p.position === nominee?.position) ? '이미 확보한 포지션입니다. 이 선수에게 입찰할 수 없습니다.' : members(mine.id).length >= 5 ? '5인 팀 구성이 완료되었습니다.' : '';
   $('#app').innerHTML = heading('선수 경매', '사전 공지된 순서대로 진행합니다. 입찰 금액과 낙찰은 번복할 수 없습니다.', `<span class="badge">${auctionStatus()}${a.round ? ' · ' + a.round + '회차' : ''}</span>`) +
     `<div class="notice">팀장 티어별 포인트 · 50P 단위 · 최초 20초 / 입찰마다 10초 재설정 · 같은 포지션 영입 금지 · 낙찰 취소 불가</div>` + choicePanel +
-    `<section class="desk">${panel('현재 호명 선수', `<div class="row">${nomineeVisible ? tierEmblem(nominee.tier) : ''}<div class="player-name">${nomineeVisible ? playerLabel(nominee) : a.status === 'finished' ? '모든 선수 호명 완료' : '경매 시작 대기'}</div></div><p class="gold">${nomineeVisible ? esc(nominee?.tier) + ' · ' + pos[nominee?.position] : '호명 순서는 공개 후 변경할 수 없습니다.'}</p>${nomineeVisible ? `<p class="muted">이번 시즌 전적 <strong class="gold">${seasonRecord(nominee)}</strong></p>` : ''}<div class="row between"><span class="muted">남은 시간</span><strong class="timer" data-countdown="${a.deadline || ''}">—</strong></div><div class="progress"><span id="auction-progress"></span></div><p class="muted">최고가가 한 팀이면 자동 낙찰, 동률이면 선수가 팀을 선택합니다.</p>`)}
+    `<section class="desk">${panel('현재 호명 선수', `<div class="row">${nomineeVisible ? tierEmblem(nominee.tier) : ''}<div class="player-name">${nomineeVisible ? playerLabel(nominee) : a.status === 'finished' ? '모든 선수 호명 완료' : '경매 시작 대기'}</div></div><p class="gold">${nomineeVisible ? esc(tierText(nominee)) + ' · ' + preferences[nominee?.position] : '호명 순서는 공개 후 변경할 수 없습니다.'}</p>${nomineeVisible ? `<p class="muted">이번 시즌 전적 <strong class="gold">${seasonRecord(nominee)}</strong></p>` : ''}<div class="row between"><span class="muted">남은 시간</span><strong class="timer" data-countdown="${a.deadline || ''}">—</strong></div><div class="progress"><span id="auction-progress"></span></div><p class="muted">최고가가 한 팀이면 자동 낙찰, 동률이면 선수가 팀을 선택합니다.</p>`)}
     ${panel('입찰 데스크', `<div class="row between"><span class="muted">최고 입찰</span><span class="gold">${a.leaders.length ? a.leaders.map(id => esc(teamName(id))).join(' / ') : '입찰 없음'}</span></div><div class="big-number number">${a.amount.toLocaleString()}P</div><p class="muted">${mine ? esc(mine.name) + ' · 잔여 ' + mine.points + 'P' : '입찰 권한: 해당 팀장'}</p><form id="bid-form" class="stack" data-player="${esc(nominee?.id || '')}" data-round="${a.round || 1}">${field('입찰 금액 (50P 단위)', 'bid-amount', input('bid-amount', 'number', `min="${minimumBid}" max="${mine?.points ?? 0}" step="50" value="${ui.bid ?? a.amount + 50}" required ${reason ? 'disabled' : ''}`))}<div class="actions">${a.amount && !a.leaders.includes(mine?.id) ? btn('최고가와 같은 금액', 'bid-increment', !!reason, false, 'data-value="0"') : ''}${[50, 100, 200].map(n => btn('+' + n + 'P', 'bid-increment', !!reason, false, `data-value="${n}"`)).join('')}</div><button class="btn primary" ${reason ? 'disabled' : ''}>입찰하기</button><p class="muted">${esc(reason || '입력 실수도 번복할 수 없습니다. 금액을 확인한 뒤 제출하세요.')}</p></form>`)}
     ${panel('진행 안내', `<p class="muted">운영자가 명단을 승인한 뒤 무작위 호명 순서를 공개하고 경매를 시작합니다.</p><div class="stack">${btn('랜덤 순서 추첨·공개', 'publish-order', !isAdmin() || a.status !== 'setup')}${btn('경매 시작', 'start-auction', !isAdmin() || a.status !== 'published', true)}${isAdmin() ? btn('선수 PIN 관리', 'open-player-pin') : ''}<a href="/teams/Teams.html" class="btn">팀 명단·라인 스왑</a></div><p class="muted">한 바퀴가 끝나면 유찰 선수만 최초 공개 순서대로 다시 경매합니다. 포인트는 남은 금액을 그대로 사용합니다.</p>`)}</section>` +
-    panel((a.round || 1) > 1 ? a.round + '회차 재경매 순서' : '사전 공개 호명 순서', order.length ? `<ol class="order-list">${order.map((id, i) => `<li class="${i === a.index && nomineeVisible ? 'current' : i < a.index ? 'past' : ''}">${playerLabel(player(id))} · ${pos[player(id)?.position]}</li>`).join('')}</ol>` : '<p class="muted">운영자가 순서를 공개하면 모든 참가자가 여기서 확인할 수 있습니다.</p>') +
+    panel((a.round || 1) > 1 ? a.round + '회차 재경매 순서' : '사전 공개 호명 순서', order.length ? `<ol class="order-list">${order.map((id, i) => `<li class="${i === a.index && nomineeVisible ? 'current' : i < a.index ? 'past' : ''}">${playerLabel(player(id))} · ${preferences[player(id)?.position]}</li>`).join('')}</ol>` : '<p class="muted">운영자가 순서를 공개하면 모든 참가자가 여기서 확인할 수 있습니다.</p>') +
     `<section><h2 style="margin-bottom:16px">팀별 예산과 명단</h2>${teamCards()}</section>` +
     panel('진영 선택 우선권', `<p class="gold">${esc(priorityText())}</p>`) +
     (a.passed.length ? panel('유찰 선수', `<p class="muted">${a.passed.map(id => playerLabel(player(id))).join(' / ')}</p><p class="muted">미낙찰 선수는 다음 회차에도 재경매합니다. 낙찰된 선수는 재경매 명단에서 제외합니다.</p>`) : '') +
@@ -223,6 +227,28 @@ function renderDraft() {
   if (s.games.length > 1) html += panel('이전 세트 픽 기록', s.games.slice(0, -1).map((previous, i) => `<p class="muted">${i + 1}세트 · ${['BLUE', 'RED'].map(v => esc(teamName(s[v])) + ': ' + previous.actions.filter(a => a.type === 'PICK' && a.side === v).map(a => esc(champ(a.championId)?.name)).join(', ')).join(' / ')}</p>`).join(''));
   $('#app').innerHTML = html;
 }
+function eventDetails(event) {
+  return `<p>${esc(event.start.slice(0, 16).replace('T', ' '))}${event.end ? ' ~ ' + esc(event.end.slice(0, 16).replace('T', ' ')) : ' 시작'} KST</p>
+        ${event.bestOf ? `<p class="gold">${event.bestOf}판 ${Math.ceil(event.bestOf / 2)}선승제</p>` : ''}
+        ${event.details ? `<p>${esc(event.details)}</p>` : ''}
+        ${event.teamA && event.teamB ? `<p>${esc(teamName(event.teamA))} vs ${esc(teamName(event.teamB))}</p><a class="btn" href="/results/Results.html#${esc(event.id)}">경기 결과 보기</a>` : event.kind === '대회' || event.kind === '스크림' ? '<p class="muted">대진은 팀 확정 후 안내합니다.</p>' : ''}`;
+}
+function scheduleItem(event) {
+  const open = ui.openEvents.has(event.id);
+  const date = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', weekday: 'short' }).format(new Date(event.start));
+  return `<article class="schedule-item ${open ? 'open' : ''}" data-event="${esc(event.id)}"><h3><button type="button" id="toggle-${esc(event.id)}" data-action="toggle-event" data-id="${esc(event.id)}" aria-expanded="${open}" aria-controls="details-${esc(event.id)}"><time datetime="${esc(event.start)}">${esc(date)}</time><span>${esc(event.title)}</span><span class="schedule-more">세부사항 <span aria-hidden="true">⌄</span></span></button></h3><div class="schedule-details" id="details-${esc(event.id)}"><div>${eventDetails(event)}</div></div></article>`;
+}
+function openScheduleStage() {
+  const stage = { '#qualifier': ['season1-qualifier-1', 'season1-qualifier-2'], '#finals': ['season1-quarterfinal', 'season1-semifinal', 'season1-final'] }[location.hash];
+  const events = stage ? state.events.filter(event => stage.includes(event.id)) : [];
+  if (!events.length) return;
+  events.forEach(event => ui.openEvents.add(event.id));
+  [ui.year, ui.month] = [Number(events[0].start.slice(0, 4)), Number(events[0].start.slice(5, 7)) - 1];
+  render();
+  const target = document.getElementById('toggle-' + events[0].id);
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: 'start' });
+}
 function renderSchedule() {
   const y = ui.year, m = ui.month, today = new Date(now() + 9 * 3600000).toISOString().slice(0, 10), first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
   const eventDate = e => e.start.slice(0, 10);
@@ -242,7 +268,7 @@ function renderSchedule() {
   }).join('');
   $('#app').innerHTML = heading('일정 달력', '2026년 12월~2027년 1월 · 한국 시간 기준 · 일정을 누르면 세부사항을 확인할 수 있습니다.') + panel(`${y}년 ${m + 1}월`, `<div class="actions" style="margin-bottom:18px">${btn('이전 달', 'prev-month')}${btn('오늘', 'today-month')}${btn('다음 달', 'next-month')}</div><div class="calendar">${['일', '월', '화', '수', '목', '금', '토'].map(x => '<div class="weekday">' + x + '</div>').join('')}${cells}</div>${mobileAgenda}`) +
     (state.scheduleNotes?.length ? panel('참가 및 일정 안내', `<ul class="rules-list">${state.scheduleNotes.map(note => `<li>${esc(note)}</li>`).join('')}</ul>`) : '') +
-    panel('등록된 일정', state.events.length ? `<div class="stack">${[...state.events].sort((a, b) => a.start.localeCompare(b.start)).map(e => `<article class="application"><div class="row between"><strong>${esc(e.title)}</strong>${btn('세부사항', 'schedule-details', false, false, `data-id="${esc(e.id)}"`)}</div><p class="muted">${esc(e.start.slice(0, 16).replace('T', ' '))}${e.end ? ' ~ ' + esc(e.end.slice(11, 16)) : ' 시작'} KST · ${esc(e.kind)}${e.bestOf ? ' · ' + e.bestOf + '판 ' + Math.ceil(e.bestOf / 2) + '선승' : ''}</p>${e.details ? `<p>${esc(e.details)}</p>` : ''}${e.teamA && e.teamB ? `<p>${esc(teamName(e.teamA))} vs ${esc(teamName(e.teamB))}</p>` : ''}</article>`).join('')}</div>` : '<p class="muted">등록된 일정이 없습니다.</p>') +
+    panel('등록된 일정', state.events.length ? `<div class="schedule-list">${[...state.events].sort((a, b) => a.start.localeCompare(b.start)).map(scheduleItem).join('')}</div>` : '<p class="muted">등록된 일정이 없습니다.</p>') +
     (isAdmin() ? panel('일정 등록', `<form id="event-form" class="form-grid">${field('일정 제목', 'event-title', input('event-title', 'text', 'required maxlength="80"'))}${field('구분', 'event-kind', select('event-kind', '<option>대회</option><option>스크림</option>'))}${field('시작 일시 (한국 시간)', 'event-start', input('event-start', 'datetime-local', 'required'))}${field('시리즈 방식', 'event-bestof', select('event-bestof', '<option value="3">3판 2선승제</option><option value="5">5판 3선승제</option>'))}${field('팀 A', 'event-team-a', select('event-team-a', teamOptions(state.teams[0]?.id)))}${field('팀 B', 'event-team-b', select('event-team-b', teamOptions(state.teams[1]?.id)))}<button class="btn primary full">일정 등록</button></form>`) : '');
 }
 function resultStatInputs(person) {
@@ -460,6 +486,10 @@ function render() {
   updateClocks();
   prepareScrollReveal();
 }
+function lpField(id, tier, lp) {
+  return field('마스터 점수 (LP)', id, input(id, 'number', `min="0" max="9999" step="1" placeholder="예: 320" value="${lp ?? ''}"`))
+    .replace('<label', `<label ${tier === '마스터' ? '' : 'hidden'}`);
+}
 function openDialog(title, content) {
   const dialog = $('#dialog');
   dialog.innerHTML = `<button class="btn small dialog-close" type="button" data-action="close-dialog" aria-label="닫기">닫기</button><h2>${title}</h2>${content}<p class="error" id="dialog-error" role="alert"></p>`;
@@ -531,10 +561,12 @@ document.addEventListener('click', async event => {
     } else if (action === 'schedule-details') {
       const event = state.events.find(item => item.id === button.dataset.id);
       if (!event) return;
-      openDialog(esc(event.title), `<p>${esc(event.start.slice(0, 16).replace('T', ' '))}${event.end ? ' ~ ' + esc(event.end.slice(0, 16).replace('T', ' ')) : ' 시작'} KST</p>
-        ${event.bestOf ? `<p class="gold">${event.bestOf}판 ${Math.ceil(event.bestOf / 2)}선승제</p>` : ''}
-        ${event.details ? `<p>${esc(event.details)}</p>` : ''}
-        ${event.teamA && event.teamB ? `<p>${esc(teamName(event.teamA))} vs ${esc(teamName(event.teamB))}</p><a class="btn" href="/results/Results.html#${esc(event.id)}">경기 결과 보기</a>` : '<p class="muted">대진은 팀 확정 후 안내합니다.</p>'}`);
+      openDialog(esc(event.title), eventDetails(event));
+    } else if (action === 'toggle-event') {
+      const open = !ui.openEvents.has(button.dataset.id);
+      ui.openEvents[open ? 'add' : 'delete'](button.dataset.id);
+      button.setAttribute('aria-expanded', open);
+      button.closest('.schedule-item').classList.toggle('open', open);
     } else if (action === 'edit-result-roster' && isAdmin()) {
       const result = state.results.find(result => result.id === button.dataset.id);
       if (!result) return;
@@ -553,10 +585,17 @@ document.addEventListener('click', async event => {
       const person = player(button.dataset.id);
       if (!person?.approved || person.kind !== 'player' || person.teamId || state.auction.status !== 'setup') return;
       openDialog('팀장으로 지정', `<form id="promote-captain-form" data-id="${esc(person.id)}" class="form-grid">
-        <p class="full">${playerLabel(person)} · ${esc(person.tier)} · 초기 ${state.tierPoints[person.tier].toLocaleString()}P</p>
+        <p class="full">${playerLabel(person)} · ${esc(tierText(person))} · 초기 ${state.tierPoints[person.tier].toLocaleString()}P</p>
         ${field('팀 이름', 'promote-team', input('promote-team', 'text', 'required maxlength="30" placeholder="임시 팀 이름"'))}
         <p class="muted full">새 팀을 만들고 이 선수를 팀장으로 지정합니다. 지정 후 상단 팀장 PIN 관리에서 로그인 PIN을 설정하세요.</p>
         <button class="btn primary full">팀장 지정</button>
+      </form>`);
+    } else if (action === 'rename-team' && isAdmin()) {
+      const target = team(button.dataset.id);
+      if (!target) return;
+      openDialog('팀 이름 수정', `<form id="rename-team-form" data-id="${esc(target.id)}" class="stack">
+        ${field('팀 이름', 'rename-team', input('rename-team', 'text', `required maxlength="30" value="${esc(target.name)}"`))}
+        <button class="btn primary">팀 이름 저장</button>
       </form>`);
     } else if (action === 'edit-participant' && isAdmin()) {
       const person = player(button.dataset.id);
@@ -567,9 +606,9 @@ document.addEventListener('click', async event => {
         ${field('이름', 'info-name', input('info-name', 'text', `required maxlength="50" value="${esc(person.name || '')}"`))}
         ${field('롤 닉네임#태그', 'info-nickname', input('info-nickname', 'text', `required maxlength="50" value="${esc(person.nickname)}"`))}
         ${field('경매 기준 티어', 'info-tier', select('info-tier', tierOptions(person.tier), tierLocked ? 'disabled' : ''))}
-        ${field('참가 가능 시간', 'info-availability', input('info-availability', 'text', `required maxlength="120" value="${esc(person.availability)}"`))}
-        ${field('주 포지션', 'info-position', select('info-position', positionOptions(person.position), orderPublished ? 'disabled' : ''))}
-        ${field('부 포지션', 'info-secondary', select('info-secondary', positionOptions(person.secondary)))}
+        ${lpField('info-lp', person.tier, person.lp)}
+        ${field('주 포지션', 'info-position', select('info-position', preferenceOptions(person.position), orderPublished ? 'disabled' : ''))}
+        ${field('부 포지션', 'info-secondary', select('info-secondary', preferenceOptions(person.secondary)))}
         ${field('이번 시즌 승리', 'info-wins', input('info-wins', 'number', `min="0" max="9999" placeholder="미등록" value="${person.wins ?? ''}"`))}
         ${field('이번 시즌 패배', 'info-losses', input('info-losses', 'number', `min="0" max="9999" placeholder="미등록" value="${person.losses ?? ''}"`))}
         ${orderPublished ? '<p class="muted full">호명 순서 공개 후에는 주 포지션과 팀장 티어가 고정됩니다.</p>' : ''}
@@ -580,7 +619,8 @@ document.addEventListener('click', async event => {
       const nickname = application.nickname.match(/[^#\n/;,]+#[A-Za-z0-9가-힣]+/)?.[0].trim() || application.nickname;
       const ranked = application.playingRank || application.rank;
       const positionIds = application.position.split(/[/,\n]/).map(part =>
-        Object.entries(pos).find(([, label]) => part.trim().startsWith(label))?.[0]);
+        Object.entries(preferences).find(([, label]) => part.replace(/\s/g, '').startsWith(label))?.[0]);
+      const appliedTier = Object.keys(state.tierPoints).find(tier => ranked.startsWith(tier));
       const captain = /^(예|네|지원합니다|지원함)(?:\s|$|[.!])/.test(application.captain);
       const placeholder = '<option value="">선택</option>';
       openDialog('참가 신청 검토', `<form id="application-form" data-id="${application.id}" class="form-grid">
@@ -588,9 +628,10 @@ document.addEventListener('click', async event => {
         희망 포지션 ${esc(application.position)} · 팀장 지원 ${esc(application.captain || '미기재')}<br>
         참가 의사 ${esc(application.availability || '미기재')}</p>
         ${field('롤 닉네임#태그', 'application-nickname', input('application-nickname', 'text', `required maxlength="50" value="${esc(nickname)}"`))}
-        ${field('티어', 'application-tier', select('application-tier', placeholder + tierOptions(Object.keys(state.tierPoints).find(tier => ranked.startsWith(tier)))))}
-        ${field('주 포지션', 'application-position', select('application-position', placeholder + positionOptions(positionIds[0])))}
-        ${field('부 포지션', 'application-secondary', select('application-secondary', placeholder + positionOptions(positionIds[1])))}
+        ${field('티어', 'application-tier', select('application-tier', placeholder + tierOptions(appliedTier)))}
+        ${lpField('application-lp', appliedTier)}
+        ${field('주 포지션', 'application-position', select('application-position', placeholder + preferenceOptions(positionIds[0])))}
+        ${field('부 포지션', 'application-secondary', select('application-secondary', placeholder + preferenceOptions(positionIds[1])))}
         ${field('참가 구분', 'application-kind', select('application-kind', options([['player', '선수'], ['captain', '팀장']], captain ? 'captain' : 'player')))}
         ${field('팀 이름 (팀장 확정 시)', 'application-team', input('application-team', 'text', 'maxlength="30"'))}
         <button class="btn primary full">수락하고 참가 확정</button></form>`);
@@ -649,6 +690,9 @@ document.addEventListener('change', e => {
     $('#login-team').closest('label').hidden = e.target.value !== 'captain';
     $('#login-player-field').hidden = e.target.value !== 'player';
   }
+  if (['application-tier', 'info-tier'].includes(e.target.id)) {
+    $('#' + e.target.id.replace('tier', 'lp')).closest('label').hidden = e.target.value !== '마스터';
+  }
   if (e.target.id === 'position-filter') {ui.position=e.target.value;render();}
   if (e.target.id === 'admin-side') {ui.adminSide=e.target.value;render();}
   if (e.target.id === 'result-event') {
@@ -677,14 +721,20 @@ document.addEventListener('submit', async e => {
       $('#dialog').close();
       toast('팀장으로 지정했습니다. 팀장 PIN을 설정하세요.');
     }
+    else if (form.id === 'rename-team-form') {
+      await act('rename-team', { teamId: form.dataset.id, teamName: value('rename-team') });
+      $('#dialog').close();
+      toast('팀 이름을 수정했습니다.');
+    }
     else if (form.id === 'player-info-form') {
       const wins = value('info-wins'), losses = value('info-losses');
       if ((wins === '') !== (losses === '')) throw new Error('승리와 패배를 모두 입력하거나 모두 비워주세요.');
       await act('update-player-info', {
         playerId: form.dataset.id, name: value('info-name'), nickname: value('info-nickname'),
         tier: $('#info-tier').disabled ? undefined : value('info-tier'),
+        lp: value('info-lp') === '' ? null : Number(value('info-lp')),
         position: $('#info-position').disabled ? undefined : value('info-position'),
-        secondary: value('info-secondary'), availability: value('info-availability'),
+        secondary: value('info-secondary'),
         wins: wins === '' ? null : Number(wins), losses: losses === '' ? null : Number(losses)
       });
       $('#dialog').close();
@@ -693,6 +743,7 @@ document.addEventListener('submit', async e => {
     else if (form.id === 'application-form') {
       await act('approve-application', {
         applicationId: form.dataset.id, nickname: value('application-nickname'), tier: value('application-tier'),
+        lp: value('application-lp') === '' ? null : Number(value('application-lp')),
         position: value('application-position'), secondary: value('application-secondary'),
         kind: value('application-kind'), teamName: value('application-team')
       });
@@ -764,6 +815,7 @@ initHeroChat();
 try {
   champions=await request('/assets/champions.json');
   await refresh(true);
+  if (page === 'schedule') { openScheduleStage(); window.addEventListener('hashchange', openScheduleStage); }
 
   setInterval(()=>refresh(),1000);setInterval(updateClocks,250);
 } catch(error) {$('#connection').hidden=false;$('#connection').textContent='Node 서버를 실행한 뒤 접속하세요. npm start';}

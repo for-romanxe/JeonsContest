@@ -251,3 +251,48 @@ test('모의 결승은 10인 통계와 우승·준우승 예시 이력을 제공
   assert.deepEqual(s.players[1].honors, [{ season: 0, placement: 'runner-up' }]);
   assert.equal(s.players.filter(p => p.teamId).length, 4);
 });
+
+test('상관없음 선수는 포지션 제한 없이 영입하고 경매 종료 시 팀의 빈 포지션에 배정한다', () => {
+  const s = createState({ demo: true });
+  const admin = { role: 'admin' };
+  // Two teams of four, each missing one position, plus two flexible players.
+  s.teams = s.teams.slice(0, 2);
+  s.players = [0, 1].flatMap(i => ['TOP', 'JGL', 'MID', 'ADC'].map((position, n) => ({
+    ...s.players[i], id: n ? `m-${i}-${n}` : 'captain-' + i, nickname: `P${i}${n}#KR1`, kind: n ? 'player' : 'captain', position, teamId: 'team-' + i
+  })));
+  for (const id of ['x', 'y']) s.players.push({ ...s.players[1], id, nickname: id + '#KR1', kind: 'player', position: 'ANY', secondary: 'ANY', teamId: null, price: 0 });
+  applyAction(s, 'publish-order', {}, admin, 0);
+  applyAction(s, 'start-auction', {}, admin, 0);
+  applyAction(s, 'bid', { playerId: s.auction.order[0], amount: 50 }, { role: 'captain', teamId: 'team-0' }, 1000);
+  tick(s, 11000);
+  assert.equal(s.players.find(p => p.id === s.auction.order[0]).position, 'ANY');
+  assert.throws(() => applyAction(s, 'bid', { playerId: s.auction.order[1], amount: 50 }, { role: 'captain', teamId: 'team-0' }, 12000), /정원/);
+  applyAction(s, 'bid', { playerId: s.auction.order[1], amount: 50 }, { role: 'captain', teamId: 'team-1' }, 12000);
+  tick(s, 22000);
+  assert.equal(s.auction.status, 'finished');
+  for (const team of s.teams) assert.equal(new Set(s.players.filter(p => p.teamId === team.id).map(p => p.position)).size, 5);
+  assert.ok(s.players.every(p => p.position !== 'ANY'));
+});
+
+test('마스터 점수와 상관없음 포지션을 저장하고 운영자만 팀 이름을 수정한다', () => {
+  const s = createState();
+  const admin = { role: 'admin' };
+  s.applications = [{ id: 'a', name: '신청자', availability: '주말' }, { id: 'b', name: '신청자2', availability: '주말' }];
+  const base = { applicationId: 'a', nickname: 'Master#KR1', tier: '마스터', position: 'ANY', secondary: 'ANY', kind: 'captain', teamName: '임시팀' };
+  assert.throws(() => applyAction(structuredClone(s), 'approve-application', { ...base, lp: -1 }, admin), /마스터 점수/);
+  assert.throws(() => applyAction(structuredClone(s), 'approve-application', { ...base, position: 'TOP', secondary: 'TOP' }, admin), /포지션/);
+  applyAction(s, 'approve-application', { ...base, lp: 320 }, admin);
+  applyAction(s, 'approve-application', { ...base, applicationId: 'b', nickname: 'Gold#KR1', tier: '골드 I', lp: 50, position: 'TOP', teamName: '둘째팀' }, admin);
+  const [master, gold] = s.players;
+  assert.deepEqual([master.lp, master.position, gold.lp, gold.secondary], [320, 'ANY', null, 'ANY']);
+  const edit = { playerId: master.id, name: '신청자', wins: null, losses: null };
+  applyAction(s, 'update-player-info', edit, admin);
+  assert.equal(master.lp, 320);
+  applyAction(s, 'update-player-info', { ...edit, tier: '다이아몬드 I' }, admin);
+  assert.equal(master.lp, null);
+  const rename = { teamId: master.teamId, teamName: ' 새이름 ' };
+  assert.throws(() => applyAction(s, 'rename-team', rename, { role: 'captain', teamId: master.teamId }), /운영자/);
+  assert.throws(() => applyAction(s, 'rename-team', { ...rename, teamName: '둘째팀' }, admin), /사용 중/);
+  applyAction(s, 'rename-team', rename, admin);
+  assert.equal(s.teams[0].name, '새이름');
+});

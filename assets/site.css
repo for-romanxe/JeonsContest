@@ -210,6 +210,23 @@ html{scroll-padding-top:150px}button,input,select{scroll-margin-top:150px}.champ
 .chat-typing::after{content:"";display:inline-block;height:1em;border-right:2px solid var(--ink);margin-left:3px;vertical-align:-.12em;animation:chat-caret .65s step-end infinite}
 @keyframes chat-caret{50%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.chat-typing::after{animation:none}}
+.hero-brand{display:grid;justify-items:center;justify-self:start}
+.hero-apply{margin-top:20px;padding:14px 32px;font-size:16px;text-decoration:none}
+@media(max-width:1023px){.hero-brand{justify-self:center}}
+.schedule-item{border-top:1px solid var(--line)}
+.schedule-item h3{margin:0;font-size:inherit}
+.schedule-item button{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:16px;align-items:center;width:100%;min-height:60px;padding:14px 0;text-align:left;color:var(--ink);background:transparent;border:0;font-weight:700}
+.schedule-item time{color:var(--gold);font-size:14px;font-variant-numeric:tabular-nums}
+.schedule-more{color:var(--muted);font-size:13px;font-weight:400}
+.schedule-item button:hover .schedule-more{color:var(--gold)}
+.schedule-more>span{display:inline-block;transition:transform 250ms ease}
+.schedule-item.open .schedule-more>span{transform:rotate(180deg)}
+.schedule-details{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows 250ms ease,visibility 250ms}
+.schedule-item.open .schedule-details{grid-template-rows:1fr;visibility:visible}
+.schedule-details>div{overflow:hidden;padding-left:120px;font-size:14px;line-height:1.8}
+.schedule-details p{margin:0 0 8px}
+.schedule-details>div>:last-child{margin-bottom:20px}
+@media(max-width:760px){.schedule-item button{grid-template-columns:76px minmax(0,1fr) auto;gap:10px}.schedule-details>div{padding-left:0}}
 .home-upcoming{max-width:1440px;margin:0 auto;padding:0 28px 48px}
 .upcoming-notice{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:center;border-top:2px solid var(--gold);border-bottom:1px solid var(--line);background:var(--panel);padding:32px}
 .upcoming-label{margin:0 0 14px;color:var(--gold);font-size:13px;font-weight:700;letter-spacing:.08em}
