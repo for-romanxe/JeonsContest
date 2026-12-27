@@ -340,3 +340,115 @@ main .points-panel h2{margin:0}
   .hero-cinematic img{margin-inline:auto;width:min(68vw,280px)}
   .hero-chat{font-size:14px;line-height:1.65}
 }
+
+/* 대회 중계 배너 */
+[data-page="participants"]{--scene:url("/public/images/banners/participants.webp");--scene-y:8%;--mobile-x:94%}
+[data-page="auction"]{--scene:url("/public/images/banners/auction.webp");--scene-y:32%;--mobile-x:72%}
+[data-page="teams"]{--scene:url("/public/images/banners/teams.webp")}
+[data-page="draft"]{--scene:url("/public/images/banners/draft.webp");--mobile-x:59%}
+[data-page="schedule"]{--scene:url("/public/images/banners/schedule.webp")}
+[data-page="results"]{--scene:url("/public/images/banners/results.webp");--scene-y:30%}
+[data-page="scrim"]{--scene:url("/public/images/banners/scrim.webp")}
+
+.shell{padding-top:0}
+.page-top,.scrim-summary{
+  position:relative;
+  isolation:isolate;
+  min-height:clamp(152px,13vw,188px);
+  margin-inline:-28px;
+  padding:24px 28px;
+  align-items:center;
+  border:0;
+  border-bottom:1px solid #987636;
+  background:var(--navy);
+}
+.page-top::before,.scrim-summary::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0 0 0 26%;
+  background:linear-gradient(90deg,var(--navy),transparent 41%),
+    linear-gradient(0deg,#080d2080,transparent 38%),
+    var(--scene) center var(--scene-y,50%)/cover no-repeat;
+}
+.page-top h1,.scrim-summary h1{
+  font-size:clamp(32px,3vw,44px);
+  line-height:1.24;
+  letter-spacing:-.045em;
+  text-shadow:0 2px 8px #080d20;
+}
+.page-top .muted,.scrim-summary .muted{
+  max-width: min(41vw, 520px);
+  word-break:keep-all;
+  text-wrap:pretty;
+  line-height:1.65;
+  color:#d2dbef;
+  text-shadow:0 1px 4px #080d20;
+}
+.page-top{justify-content:center;flex-direction:column;align-items:flex-start;gap:10px}
+.page-top .actions:empty{display:none}
+.page-top .badge{background:#151827;color:#ffe19b;border-color:#ad8843}
+.scrim-summary::before{inset-inline:10% 15%;mask-image:linear-gradient(90deg,transparent,#000 38%,#000 55%,transparent)}
+.scrim-summary dl{background:#080d20d9;padding:14px 18px}
+.scrim-summary dl>div:first-child{border:0;padding-left:0}
+
+.participant-table thead{background:#18243d}
+.participant-table th{color:#d8e3fa;font-size:12px}
+.participant-table tbody tr:hover{background:#17233c}
+.participant-table .player-label{font-weight:700}
+.participant-table td:nth-child(3){font-variant-numeric:tabular-nums;color:#c1cce2}
+
+.desk>.panel:first-child{border-color:#ad8843;box-shadow:inset 0 2px var(--gold)}
+.desk .timer{color:var(--gold)}
+.shell .team-grid>.panel{--team-color:#6eb4ff;border-top:2px solid var(--team-color)}
+.shell .team-grid>.panel:nth-child(4n+2){--team-color:#ff8786}
+.shell .team-grid>.panel:nth-child(4n+3){--team-color:#67d4b5}
+.shell .team-grid>.panel:nth-child(4n+4){--team-color:#c6a0fa}
+.shell .team-grid h2::before{
+  content:"";
+  display:inline-block;
+  width:14px;height:20px;
+  margin-right:10px;
+  vertical-align:-3px;
+  background:var(--team-color);
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);
+}
+.side-blue .pick-slot{border-left:2px solid var(--blue);background:#0f1d37}
+.side-red .pick-slot{border-left:2px solid var(--red);background:#26182b}
+.result-card{border-left:3px solid #c99c4b}
+.shell:has(>.empty-state) .page-top{min-height:clamp(180px,20vw,300px)}
+.shell>.empty-state{padding-block:clamp(56px,7vw,104px);line-height:1.8;word-break:keep-all}
+
+.calendar button.calendar-event{font-size:12px;border-color:var(--blue)}
+.calendar button.calendar-event:hover,.calendar button.calendar-event:focus-visible{border-color:var(--ink)}
+.day.today time{color:var(--gold);font-weight:700}
+.day:has([data-id="season1-qualifier"],[data-id="season1-quarterfinal"],[data-id="season1-semifinal"]){background:#172949}
+.day:has([data-id="season1-final"]){background:#302739}
+.calendar [data-id="season1-final"].calendar-event{background:#49341d;color:#ffe3a1;border-color:var(--gold)}
+.agenda-event[data-id="season1-final"]{color:#ffe3a1}
+
+@media(max-width:760px){
+  .page-top,.scrim-summary{margin-inline:-12px;padding:20px 16px;min-height:140px}
+  .page-top h1,.scrim-summary h1{font-size:26px}
+  .page-top::before,.scrim-summary::before{
+    inset:0 0 0 12%;
+    background-position:center,center,var(--mobile-x,60%) var(--scene-y,50%);
+    mask-image:linear-gradient(90deg,transparent 4%,#0005 34%,#000 69%);
+  }
+  .page-top .muted,.scrim-summary .muted{font-size:12px;max-width:53vw}
+  .page-top .actions{width:auto}
+  .scrim-summary dl{padding:12px;margin-top:16px}
+  .scrim-summary::before{
+    bottom:72px;
+    mask-image:linear-gradient(90deg,transparent,#000 70%),linear-gradient(0deg,transparent,#000 45%);
+    mask-composite:intersect;
+  }
+  [data-page="draft"] .page-top .muted{max-width:46vw}
+  [data-page="draft"] .page-top::before{
+    height:min(100%,154px);
+    mask-image:linear-gradient(90deg,transparent,#000 66%),linear-gradient(0deg,transparent,#000 25%);
+    mask-composite:intersect;
+  }
+  .shell:has(>.empty-state) .page-top{min-height:158px}
+  .participant-table tbody tr{border-top-color:#385071}
+}

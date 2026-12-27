@@ -244,7 +244,7 @@ export function createApp({ dataDir = path.join(root, '.data'), demo = false, ad
       ensure(allowed, '페이지를 찾을 수 없습니다.', 404);
       const file = path.resolve(root, '.' + pathname);
       ensure(file.startsWith(root + path.sep) && existsSync(file), '파일을 찾을 수 없습니다.', 404);
-      const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.md': 'text/plain; charset=utf-8' };
+      const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.webp': 'image/webp', '.md': 'text/plain; charset=utf-8' };
       ensure(types[path.extname(file)], '지원하지 않는 파일입니다.', 404);
       res.writeHead(200, { 'Content-Type': types[path.extname(file)], 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'Cache-Control': 'no-cache' });
       res.end(req.method === 'HEAD' ? undefined : readFileSync(file));
