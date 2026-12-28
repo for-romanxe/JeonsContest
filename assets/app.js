@@ -811,6 +811,10 @@ async function refresh(force = false) {
   } catch(error) {$('#connection').hidden=false;$('#connection').textContent='서버 연결이 끊겼습니다. 진행 상태를 다시 확인하고 있습니다.';}
   finally{refreshing=false;}
 }
+$('main').insertAdjacentHTML('afterend', `
+  <div class="rift-landscape" aria-hidden="true">
+    <img src="/public/images/landscapes/${page}.webp" alt="" loading="lazy" decoding="async">
+  </div>`);
 document.body.insertAdjacentHTML('beforeend','<dialog id="dialog"></dialog><div id="toast" class="toast" role="status" hidden></div><div id="connection" class="connection" role="alert" hidden></div>');
 initHeroChat();
 try {

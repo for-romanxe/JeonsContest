@@ -452,3 +452,53 @@ main .points-panel h2{margin:0}
   .shell:has(>.empty-state) .page-top{min-height:158px}
   .participant-table tbody tr{border-top-color:#385071}
 }
+
+/* 화면 하단 협곡 풍경 */
+body[data-page]{
+  display:flex;
+  flex-direction:column;
+  isolation:isolate;
+}
+.rift-landscape{
+  position:relative;
+  z-index:-1;
+  flex:1 0 auto;
+  min-height:clamp(150px,18vw,340px);
+  pointer-events:none;
+  background:linear-gradient(transparent 65%,#050918e6);
+}
+.rift-landscape img{
+  position:absolute;
+  z-index:-1;
+  inset:auto 0 0;
+  width:100%;
+  height:calc(100% + 64px);
+  max-height:33.333vw;
+  object-fit:cover;
+  object-position:50% 68%;
+  mask-image:linear-gradient(transparent,#000 40%,#000 78%,#0004);
+}
+.rift-landscape::before,.rift-landscape::after{
+  content:"";
+  position:absolute;
+  left:50%;
+  bottom:24px;
+}
+.rift-landscape::before{
+  width:min(78%,640px);
+  height:1px;
+  transform:translateX(-50%);
+  background:linear-gradient(90deg,transparent,#dbb467 44%,transparent 44% 56%,#dbb467 56%,transparent);
+}
+.rift-landscape::after{
+  width:12px;
+  height:12px;
+  transform:translate(-50%,50%) rotate(45deg);
+  border:1px solid #f7d58e;
+  background:#83e2ff;
+  box-shadow:inset 0 0 0 3px #122640,0 0 14px #52beff99;
+}
+@media(max-width:760px){
+  .rift-landscape{min-height:clamp(108px,27vw,164px)}
+  .rift-landscape::before,.rift-landscape::after{bottom:12px}
+}
