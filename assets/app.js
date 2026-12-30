@@ -166,6 +166,9 @@ const lanePaths = {
 function renderParticipants() {
   const participants = state.players;
   const list = participants.filter(p => p.approved && ((p.name || '').toLowerCase().includes(ui.search.toLowerCase()) || p.nickname.toLowerCase().includes(ui.search.toLowerCase()) ) && (!ui.position || p.position === ui.position));
+  const tiers = Object.keys(state.tierPoints);
+  list.sort((a, b) => tiers.indexOf(a.tier) - tiers.indexOf(b.tier)
+    || (a.tier === '마스터' ? (b.lp ?? -1) - (a.lp ?? -1) : 0));
   $('#app').innerHTML = heading('참가자 정보', '운영진이 참가를 확정한 명단입니다.') +
     (isAdmin() ? formApplications() : '') +
     `<section class="panel stack"><div class="row">${field('닉네임 검색', 'player-search', input('player-search', 'search', `value="${esc(ui.search)}" placeholder="닉네임#태그"`))}${field('포지션', 'position-filter', select('position-filter', '<option value="">전체</option>' + preferenceOptions(ui.position)))}<span class="muted">표시 ${list.length}명</span></div><div class="table-wrap"><table><thead><tr><th>닉네임</th><th>티어</th><th>시즌 전적 (접수 마감일 기준)</th><th>주 / 부 포지션</th><th>지원 구분</th><th>팀 / 승인 상태</th>${isAdmin() ? '<th>관리</th>' : ''}</tr></thead><tbody>${list.map(p => `<tr><td>${playerLabel(p)}</td><td><div class="participant-rank">${tierEmblem(p.tier)}<span class="participant-tier">${esc(tierText(p))}</span></div></td><td>${seasonRecord(p)}</td>
