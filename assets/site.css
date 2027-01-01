@@ -497,3 +497,6 @@ main .panel :is(button,input,select){text-shadow:none}
   .participant-table tbody tr:hover{box-shadow:none}
   .participant-table td::before{color:#dfc894}
 }
+
+#dialog:has(#application-form) { padding: clamp(16px, 4vw, 26px); }
+@media(max-width:760px){#application-form{gap:10px}#application-form .field{gap:4px}}

@@ -169,7 +169,8 @@ function renderParticipants() {
   const tiers = Object.keys(state.tierPoints);
   list.sort((a, b) => tiers.indexOf(a.tier) - tiers.indexOf(b.tier)
     || (a.tier === '마스터' ? (b.lp ?? -1) - (a.lp ?? -1) : 0));
-  $('#app').innerHTML = heading('참가자 정보', '운영진이 참가를 확정한 명단입니다.') +
+  $('#app').innerHTML = heading('참가자 정보', '운영진이 참가를 확정한 명단입니다.',
+    isAdmin() ? btn('참가자 직접 추가', 'add-participant', state.auction.status !== 'setup', true) : '') +
     (isAdmin() ? formApplications() : '') +
     `<section class="panel stack"><div class="row">${field('닉네임 검색', 'player-search', input('player-search', 'search', `value="${esc(ui.search)}" placeholder="닉네임#태그"`))}${field('포지션', 'position-filter', select('position-filter', '<option value="">전체</option>' + preferenceOptions(ui.position)))}<span class="muted">표시 ${list.length}명</span></div><div class="table-wrap"><table><thead><tr><th>닉네임</th><th>티어</th><th>시즌 전적 (접수 마감일 기준)</th><th>주 / 부 포지션</th><th>지원 구분</th><th>팀 / 승인 상태</th>${isAdmin() ? '<th>관리</th>' : ''}</tr></thead><tbody>${list.map(p => `<tr><td>${playerLabel(p)}</td><td><div class="participant-rank">${tierEmblem(p.tier)}<span class="participant-tier">${esc(tierText(p))}</span></div></td><td>${seasonRecord(p)}</td>
       <td><span><svg class="lane-icon" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="${lanePaths[p.position]}"/></svg>${preferences[p.position]} / ${preferences[p.secondary]}</span></td>
@@ -629,27 +630,36 @@ document.addEventListener('click', async event => {
         ${orderPublished ? '<p class="muted full">호명 순서 공개 후에는 주 포지션과 팀장 티어가 고정됩니다.</p>' : ''}
         <button class="btn primary full">참가자 정보 저장</button>
       </form>`);
-    } else if (action === 'review-application') {
-      const application = state.applications.find(item => item.id === button.dataset.id);
-      const nickname = application.nickname.match(/[^#\n/;,]+#[A-Za-z0-9가-힣]+/)?.[0].trim() || application.nickname;
-      const ranked = application.playingRank || application.rank;
-      const positionIds = application.position.split(/[/,\n]/).map(part =>
+    } else if (action === 'review-application' || action === 'add-participant') {
+      if (!isAdmin() || state.auction.status !== 'setup') return;
+      const manual = action === 'add-participant';
+      const application = manual ? null : state.applications.find(item => item.id === button.dataset.id);
+      if (!manual && !application) return;
+      const nickname = manual ? '' : application.nickname.match(/[^#\n/;,]+#[A-Za-z0-9가-힣]+/)?.[0].trim() || application.nickname;
+      const ranked = manual ? '' : application.playingRank || application.rank;
+      const positionIds = (application?.position || '').split(/[/,\n]/).map(part =>
         Object.entries(preferences).find(([, label]) => part.replace(/\s/g, '').startsWith(label))?.[0]);
       const appliedTier = Object.keys(state.tierPoints).find(tier => ranked.startsWith(tier));
-      const captain = /^(예|네|지원합니다|지원함)(?:\s|$|[.!])/.test(application.captain);
+      const captain = /^(예|네|지원합니다|지원함)(?:\s|$|[.!])/.test(application?.captain || '');
       const placeholder = '<option value="">선택</option>';
-      openDialog('참가 신청 검토', `<form id="application-form" data-id="${application.id}" class="form-grid">
-        <p class="muted full">${esc(application.name)} · 신청 티어 ${esc(ranked)}<br>
-        희망 포지션 ${esc(application.position)} · 팀장 지원 ${esc(application.captain || '미기재')}<br>
-        참가 의사 ${esc(application.availability || '미기재')}</p>
+      const details = manual
+        ? `${field('이름', 'application-name', input('application-name', 'text', 'required maxlength="50"'))}
+           ${field('참가 가능 시간 (선택)', 'application-availability', input('application-availability', 'text', 'maxlength="120" placeholder="일정 협의"'))}`
+        : `<p class="muted full">${esc(application.name)} · 신청 티어 ${esc(ranked)}<br>
+           희망 포지션 ${esc(application.position)} · 팀장 지원 ${esc(application.captain || '미기재')}<br>
+           참가 의사 ${esc(application.availability || '미기재')}</p>`;
+      openDialog(manual ? '참가자 직접 추가' : '참가 신청 검토', `<form id="application-form" data-id="${esc(application?.id || '')}" class="form-grid">
+        ${details}
         ${field('롤 닉네임#태그', 'application-nickname', input('application-nickname', 'text', `required maxlength="50" value="${esc(nickname)}"`))}
-        ${field('티어', 'application-tier', select('application-tier', placeholder + tierOptions(appliedTier)))}
+        ${field('티어', 'application-tier', select('application-tier', placeholder + tierOptions(appliedTier), 'required'))}
         ${lpField('application-lp', appliedTier)}
-        ${field('주 포지션', 'application-position', select('application-position', placeholder + preferenceOptions(positionIds[0])))}
-        ${field('부 포지션', 'application-secondary', select('application-secondary', placeholder + preferenceOptions(positionIds[1])))}
+        ${field('주 포지션', 'application-position', select('application-position', placeholder + preferenceOptions(positionIds[0]), 'required'))}
+        ${field('부 포지션', 'application-secondary', select('application-secondary', placeholder + preferenceOptions(positionIds[1]), 'required'))}
         ${field('참가 구분', 'application-kind', select('application-kind', options([['player', '선수'], ['captain', '팀장']], captain ? 'captain' : 'player')))}
         ${field('팀 이름 (팀장 확정 시)', 'application-team', input('application-team', 'text', 'maxlength="30"'))}
-        <button class="btn primary full">수락하고 참가 확정</button></form>`);
+        <button class="btn primary full">${manual ? '추가하고 참가 확정' : '수락하고 참가 확정'}</button></form>`);
+      $('#application-team').required = captain;
+      $('#application-team').closest('label').hidden = !captain;
     }
     else if (action === 'approve') {
       const p = player(button.dataset.id);
@@ -705,6 +715,11 @@ document.addEventListener('change', e => {
     $('#login-team').closest('label').hidden = e.target.value !== 'captain';
     $('#login-player-field').hidden = e.target.value !== 'player';
   }
+  if (e.target.id === 'application-kind') {
+    const teamName = $('#application-team');
+    teamName.required = e.target.value === 'captain';
+    teamName.closest('label').hidden = !teamName.required;
+  }
   if (['application-tier', 'info-tier'].includes(e.target.id)) {
     $('#' + e.target.id.replace('tier', 'lp')).closest('label').hidden = e.target.value !== '마스터';
   }
@@ -756,12 +771,20 @@ document.addEventListener('submit', async e => {
       toast('참가자 정보를 저장했습니다.');
     }
     else if (form.id === 'application-form') {
-      await act('approve-application', {
-        applicationId: form.dataset.id, nickname: value('application-nickname'), tier: value('application-tier'),
+      const manual = !form.dataset.id;
+      await act(manual ? 'add-participant' : 'approve-application', {
+        ...(manual ? { name: value('application-name'), availability: value('application-availability').trim() }
+          : { applicationId: form.dataset.id }),
+        nickname: value('application-nickname'), tier: value('application-tier'),
         lp: value('application-lp') === '' ? null : Number(value('application-lp')),
         position: value('application-position'), secondary: value('application-secondary'),
         kind: value('application-kind'), teamName: value('application-team')
       });
+      if (manual) {
+        ui.search = '';
+        ui.position = '';
+        render();
+      }
       $('#dialog').close();
       toast('대회 참가가 확정되었습니다.');
     } else if (form.id === 'approve-form') {await act('approve',{playerId:form.dataset.player,teamName:value('approve-team')});$('#dialog').close();toast('팀장과 팀을 등록했습니다.');}

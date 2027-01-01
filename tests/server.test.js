@@ -244,6 +244,29 @@ test('관전자에게 경매 데이터가 노출되지 않고 운영자만 참�
   assert.equal((await call('/api/action', { ...details, payload: { ...details.payload, position: 'ADC' } }, adminCookie)).status, 409);
 });
 
+test('운영자만 호명 순서 공개 전에 참가자와 팀장을 직접 등록할 수 있다', async t => {
+  const { call, adminCookie } = await fixture(t);
+  const payload = { name: '테스트', nickname: 'Manual#KR1', tier: '마스터', lp: 320, position: 'TOP', secondary: 'MID', kind: 'player' };
+  const add = (fields = {}, cookie = adminCookie) => call('/api/action', { type: 'add-participant', payload: { ...payload, ...fields } }, cookie);
+  assert.equal((await add({}, '')).status, 403);
+  assert.equal((await add({ name: ' ' })).status, 400);
+  assert.equal((await add({ secondary: 'TOP' })).status, 400);
+  assert.equal((await add({ kind: 'captain' })).status, 400);
+  assert.equal((await add()).status, 200);
+  assert.equal((await add({ nickname: 'manual#kr1' })).status, 409);
+  const person = (await call('/api/state')).value.players.find(player => player.nickname === payload.nickname);
+  assert.deepEqual([person.name, person.approved, person.lp, person.availability], ['테스트', true, 320, '일정 협의']);
+  const captain = { nickname: 'Captain#KR1', kind: 'captain', teamName: '직접 등록 팀' };
+  const result = await add(captain);
+  assert.equal(result.status, 200);
+  const team = result.value.teams.find(team => team.name === captain.teamName);
+  assert.equal(team.points, result.value.tierPoints[payload.tier]);
+  assert.equal(result.value.players.find(player => player.id === team.captainId).nickname, captain.nickname);
+  assert.equal((await add({ ...captain, nickname: 'Other#KR1' })).status, 409);
+  assert.equal((await call('/api/action', { type: 'publish-order' }, adminCookie)).status, 200);
+  assert.equal((await add({ nickname: 'Late#KR1' })).status, 409);
+});
+
 test('폼 응답 중복을 제거하고 운영자가 수락한 뒤에만 공개한다', async t => {
   const records = parseFormResponses([
     ['타임스탬프', '이름(성함)', '전화번호', '현 티어/최고 티어 (본인 명의 기준)', '현 티어 (실제 자신이 이용하는 아이디)', '본캐 닉네임(태그)', '희망 본 포지션 / 부 포지션', '팀장 지원', '참가 의사'],
