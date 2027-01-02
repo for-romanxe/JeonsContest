@@ -175,7 +175,9 @@ function renderParticipants() {
     `<section class="panel stack"><div class="row">${field('닉네임 검색', 'player-search', input('player-search', 'search', `value="${esc(ui.search)}" placeholder="닉네임#태그"`))}${field('포지션', 'position-filter', select('position-filter', '<option value="">전체</option>' + preferenceOptions(ui.position)))}<span class="muted">표시 ${list.length}명</span></div><div class="table-wrap"><table><thead><tr><th>닉네임</th><th>티어</th><th>시즌 전적 (접수 마감일 기준)</th><th>주 / 부 포지션</th><th>지원 구분</th><th>팀 / 승인 상태</th>${isAdmin() ? '<th>관리</th>' : ''}</tr></thead><tbody>${list.map(p => `<tr><td>${playerLabel(p)}</td><td><div class="participant-rank">${tierEmblem(p.tier)}<span class="participant-tier">${esc(tierText(p))}</span></div></td><td>${seasonRecord(p)}</td>
       <td><span><svg class="lane-icon" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="${lanePaths[p.position]}"/></svg>${preferences[p.position]} / ${preferences[p.secondary]}</span></td>
       <td>${p.kind === 'captain' ? '<span class="captain-title"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M2 6l6 5 4-8 4 8 6-5-3 11H5zM5 19h14v2H5z"/></svg>팀장</span>' : '선수'}</td>
-      <td>${!p.approved ? '<span class="gold">승인 대기</span>' : esc(teamName(p.teamId))}</td>${isAdmin() ? `<td>${btn('수정', 'edit-participant', false, false, `data-id="${esc(p.id)}"`)}${state.auction.status === 'setup' && p.kind === 'player' && !p.teamId ? btn('팀장 지정', 'promote-captain', false, false, `data-id="${esc(p.id)}"`) : ''}${team(p.teamId)?.captainId === p.id ? btn('팀 이름 수정', 'rename-team', false, false, `data-id="${esc(p.teamId)}"`) : ''}</td>` : ''}</tr>`).join('')}</tbody></table></div></section>` +
+      <td>${!p.approved ? '<span class="gold">승인 대기</span>' : esc(teamName(p.teamId))}</td>${isAdmin() ? `<td>${btn('수정', 'edit-participant', false, false, `data-id="${esc(p.id)}"`)}${state.auction.status === 'setup' && p.kind === 'player' && !p.teamId ? btn('팀장 지정', 'promote-captain', false, false, `data-id="${esc(p.id)}"`) : ''}${team(p.teamId)?.captainId === p.id ? btn('팀 이름 수정', 'rename-team', false, false, `data-id="${esc(p.teamId)}"`) : ''}
+        ${state.auction.status === 'setup' ? btn('삭제', 'delete-participant', false, false, `data-id="${esc(p.id)}"`) : ''}
+      </td>` : ''}</tr>`).join('')}</tbody></table></div></section>` +
     (isAdmin() ? panel('참가 승인', participants.filter(p => !p.approved).map(p => `<div class="application row between"><span>${esc(p.nickname)} · ${p.kind === 'captain' ? '팀장 지원 · ' + state.tierPoints[p.tier] + 'P' : '선수 지원'}</span>${btn('승인', 'approve', false, false, `data-id="${p.id}"`)}</div>`).join('') || '<p class="muted">승인 대기 중인 참가자가 없습니다.</p>') : '') +
     `<section class="panel points-panel ${ui.openEvents.has('tier-points') ? 'open' : ''}"><h2><button type="button" id="toggle-tier-points" data-action="toggle-event" data-id="tier-points" aria-expanded="${ui.openEvents.has('tier-points')}" aria-controls="tier-points">팀장 티어별 지급 포인트<span class="schedule-more"><span aria-hidden="true">⌄</span></span></button></h2><div class="schedule-details" id="tier-points"><div><div class="table-wrap"><table><thead><tr><th>티어</th><th>초기 포인트</th></tr></thead><tbody>${[['마스터',2000],['다이아 I~II',2100],['다이아 III~에메랄드 I',2200],['에메랄드 II~III',2250],['에메랄드 IV~플래티넘 II',2300],['플래티넘 III~골드 I',2400],['골드 II~실버 IV',2500]].map(([tier, points]) => `<tr><td>${esc(tier)}</td><td class="number gold">${points.toLocaleString()}P</td></tr>`).join('')}</tbody></table></div></div></div></section>`;
 }
@@ -613,6 +615,19 @@ document.addEventListener('click', async event => {
         ${field('팀 이름', 'rename-team', input('rename-team', 'text', `required maxlength="30" value="${esc(target.name)}"`))}
         <button class="btn primary">팀 이름 저장</button>
       </form>`);
+    } else if (action === 'delete-participant' && isAdmin()) {
+      const person = player(button.dataset.id);
+      if (!person?.approved) return;
+      const captainTeam = team(person.teamId);
+      openDialog('참가자 삭제', `<form id="delete-participant-form" data-id="${esc(person.id)}" data-team="${esc(person.teamId)}" class="stack">
+        <p><strong>${playerLabel(person)}</strong> 님을 명단에서 삭제할까요?</p>
+        ${captainTeam ? `<p class="error">팀장과 함께 ‘${esc(captainTeam.name)}’ 팀도 삭제됩니다.</p>` : ''}
+        <p class="muted">로그인 PIN도 삭제되며 이 작업은 되돌릴 수 없습니다.</p>
+        <div class="actions">
+          ${btn('취소', 'close-dialog')}
+          <button class="btn" type="submit">삭제 확인</button>
+        </div>
+      </form>`);
     } else if (action === 'edit-participant' && isAdmin()) {
       const person = player(button.dataset.id);
       if (!person?.approved) return;
@@ -745,6 +760,11 @@ document.addEventListener('submit', async e => {
       await request('/api/player-pin', { playerId: value('pin-player'), pin: value('player-pin') });
       $('#dialog').close();
       toast('선수 PIN을 설정했습니다.');
+    }
+    else if (form.id === 'delete-participant-form') {
+      await act('delete-participant', { playerId: form.dataset.id, teamId: form.dataset.team });
+      $('#dialog').close();
+      toast('참가자를 삭제했습니다.');
     }
     else if (form.id === 'promote-captain-form') {
       await act('promote-captain', { playerId: form.dataset.id, teamName: value('promote-team') });

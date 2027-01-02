@@ -223,9 +223,13 @@ export function createApp({ dataDir = path.join(root, '.data'), demo = false, ad
           const next = structuredClone(state);
           applyAction(next, p.type, p.payload, actor, clock());
           store.save('tournament', next); state = next;
-          if (p.type === 'promote-captain') {
+          if (p.type === 'promote-captain' || p.type === 'delete-participant') {
             const nextAuth = structuredClone(auth);
             delete nextAuth.players[p.payload.playerId];
+            if (p.type === 'delete-participant' && p.payload.teamId) {
+              delete nextAuth.captains[p.payload.teamId];
+              sessions.revoke('teamId', p.payload.teamId);
+            }
             store.save('auth', nextAuth); auth = nextAuth;
             sessions.revoke('playerId', p.payload.playerId);
           }

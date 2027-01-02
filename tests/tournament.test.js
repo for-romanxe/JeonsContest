@@ -30,6 +30,28 @@ function finishDraft(s) {
   }
 }
 
+test('호명 순서 공개 전에도 경기 기록과 밴픽에 연결된 참가자는 보호한다', () => {
+  const s = createState({ demo: true });
+  action(s, 'create-series', { BLUE: s.teams[2].id, RED: s.teams[3].id, mode: 'private', bestOf: 3 });
+  const teamId = s.series.BLUE;
+  const playerId = s.teams.find(t => t.id === teamId).captainId;
+  assert.throws(() => action(s, 'delete-participant', { playerId, teamId }), /밴픽/);
+  const ordinary = s.players.find(p => !p.teamId);
+  s.results.push({ stats: [{ playerId: ordinary.id }] });
+  assert.throws(() => action(s, 'delete-participant', { playerId: ordinary.id }), /경기 기록/);
+  action(s, 'publish-order');
+  assert.throws(() => action(s, 'delete-participant', { playerId: ordinary.id }), /호명 순서/);
+});
+
+test('팀장 삭제는 팀 확인이 필요하며 단독 팀장과 팀을 함께 삭제한다', () => {
+  const s = createState({ demo: true });
+  const { id: teamId, captainId: playerId } = s.teams[2];
+  assert.throws(() => action(s, 'delete-participant', { playerId }), /명단/);
+  action(s, 'delete-participant', { playerId, teamId });
+  assert.ok(!s.teams.some(t => t.id === teamId));
+  assert.ok(!s.players.some(p => p.id === playerId));
+});
+
 test('티어별 초기 예산과 20명의 예시 참가자를 생성한다', () => {
   const s = createState({ demo: true });
   assert.equal(s.players.length, 20);

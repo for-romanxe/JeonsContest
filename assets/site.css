@@ -400,6 +400,8 @@ main .points-panel h2{margin:0}
 .participant-table td:nth-child(3){font-variant-numeric:tabular-nums;color:#cfdbef}
 .participant-table .lane-icon{display:inline-block;width:17px;height:17px;margin-right:7px;vertical-align:-3px;color:#a1d4f5}
 .participant-table .captain-title{color:#ffda85;font-weight:700}
+.participant-table [data-action="delete-participant"],#delete-participant-form button[type="submit"]{color:#ffaaa5;border-color:#a05558}
+#delete-participant-form button[type="submit"]:hover{background:#742e36;color:white}
 .captain-title svg{display:inline-block;width:17px;height:17px;margin-right:5px;vertical-align:-3px}
 
 .desk>.panel:first-child{border-color:#ad8843;box-shadow:inset 0 2px var(--gold)}

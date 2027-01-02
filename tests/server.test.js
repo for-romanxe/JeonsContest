@@ -287,4 +287,18 @@ test('폼 응답 중복을 제거하고 운영자가 수락한 뒤에만 공개�
   assert.equal((await call('/api/action', approval, adminCookie)).status, 409);
   const registered = (await call('/api/state')).value.players.find(player => player.nickname === 'NewPlayer#KR1');
   assert.deepEqual([registered.name, registered.approved], ['모의신청자', true]);
+  const playerId = registered.id;
+  const removal = { type: 'delete-participant', payload: { playerId } };
+  await call('/api/player-pin', { playerId, pin: '654321' }, adminCookie);
+  const login = { role: 'player', playerId, pin: '654321' };
+  const playerCookie = (await call('/api/login', login)).cookie;
+  assert.equal((await call('/api/action', removal, playerCookie)).status, 403);
+  const deleted = await call('/api/action', removal, adminCookie);
+  assert.equal(deleted.status, 200);
+  assert.ok(!deleted.value.players.some(p => p.id === playerId));
+  assert.ok(deleted.value.applications[0].removedAt);
+  assert.equal((await call('/api/state', undefined, playerCookie)).value.viewer.role, 'viewer');
+  assert.equal((await call('/api/login', login)).status, 401);
+  assert.equal((await call('/api/sync-applications', {}, adminCookie)).value.added, 0);
+  assert.equal((await call('/api/action', approval, adminCookie)).status, 409);
 });
