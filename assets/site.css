@@ -316,7 +316,7 @@ main .points-panel h2{margin:0}
   .participant-table td::before{content:attr(data-label);color:var(--muted);font-size:11px;flex-shrink:0}
   .participant-table td:first-child{display:block;padding:14px 0}
   .participant-table td:first-child::before{display:none}
-  .participant-table td:last-child .btn+.btn{margin-left:6px}
+  .participant-actions .btn{padding-inline:10px}
   .participant-rank{grid-template-columns:38px auto;gap:6px}
   .participant-table .player-label{font-size:15px}
   .participant-rank .tier-emblem{width:38px;height:38px}
@@ -400,6 +400,8 @@ main .points-panel h2{margin:0}
 .participant-table td:nth-child(3){font-variant-numeric:tabular-nums;color:#cfdbef}
 .participant-table .lane-icon{display:inline-block;width:17px;height:17px;margin-right:7px;vertical-align:-3px;color:#a1d4f5}
 .participant-table .captain-title{color:#ffda85;font-weight:700}
+.participant-actions{display:flex;gap:6px;flex:1;white-space:nowrap}
+.participant-actions [data-action="delete-participant"]{margin-left:auto}
 .participant-table [data-action="delete-participant"],#delete-participant-form button[type="submit"]{color:#ffaaa5;border-color:#a05558}
 #delete-participant-form button[type="submit"]:hover{background:#742e36;color:white}
 .captain-title svg{display:inline-block;width:17px;height:17px;margin-right:5px;vertical-align:-3px}
