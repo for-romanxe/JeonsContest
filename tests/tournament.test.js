@@ -52,6 +52,63 @@ test('팀장 삭제는 팀 확인이 필요하며 단독 팀장과 팀을 함께
   assert.ok(!s.players.some(p => p.id === playerId));
 });
 
+function pairedAuction() {
+  const s = createState({ demo: true });
+  s.auction.pair = ['TOP-0', 'SUP-0'];
+  s.auction.preview = s.players.filter(p => !p.teamId && p.id !== 'SUP-0').map(p => p.id);
+  const preview = [...s.auction.preview];
+  action(s, 'publish-order');
+  assert.deepEqual(s.auction.order, preview);
+  assert.equal(s.auction.order.length, 15);
+  action(s, 'start-auction');
+  return s;
+}
+
+test('묶음은 한 번만 호명하고 두 자리와 두 포지션을 확인한 뒤 총액을 한 번 차감한다', () => {
+  const s = pairedAuction();
+  const bid = id => action(s, 'bid', { amount: 150 }, captain(id));
+  assert.throws(() => bid('team-3'), /포지션/);
+  const team = s.teams[0];
+  const extra = s.players.filter(p => !p.teamId && !s.auction.pair.includes(p.id)).slice(0, 3);
+  extra.forEach(p => { p.teamId = team.id; });
+  assert.throws(() => bid(team.id), /정원/);
+  extra.forEach(p => { p.teamId = null; });
+  bid(team.id);
+  tick(s, at + 10000);
+  assert.equal(team.points, team.initialPoints - 150);
+  assert.equal(s.auction.index, 1);
+  assert.deepEqual(s.players.filter(p => s.auction.pair.includes(p.id)).map(p => p.teamId), [team.id, team.id]);
+  assert.equal(s.auction.history.filter(h => h.type === '낙찰').length, 1);
+});
+
+test('묶음을 영입할 수 있는 마지막 팀의 자리를 막는 입찰을 거절한다', () => {
+  const s = pairedAuction();
+  s.auction.index = 1;
+  s.teams.slice(1).forEach(team => { team.points = 0; });
+  assert.throws(() => action(s, 'bid', { amount: 50 }, captain('team-0')), /묶음 경매/);
+});
+
+test('유찰된 묶음은 함께 재경매하고 동률이면 두 선수가 같은 팀을 선택해야 낙찰된다', () => {
+  const s = pairedAuction();
+  const now = at + 15 * 20000;
+  tick(s, now);
+  assert.equal(s.auction.round, 2);
+  assert.equal(auctionOrder(s)[0], 'TOP-0');
+  assert.equal(auctionOrder(s).length, 15);
+  for (const id of ['team-0', 'team-1']) action(s, 'bid', { amount: 100 }, captain(id), now);
+  tick(s, now + 10000);
+  const choose = (playerId, teamId) => action(s, 'choose-auction-team', { playerId: 'TOP-0', teamId }, { role: 'player', playerId }, now + 10000);
+  assert.throws(() => choose('TOP-1', 'team-0'), /호명/);
+  choose('TOP-0', 'team-0');
+  choose('SUP-0', 'team-1');
+  assert.equal(s.auction.status, 'choosing');
+  choose('SUP-0', 'team-0');
+  assert.equal(s.auction.status, 'running');
+  assert.equal(s.teams[0].points, s.teams[0].initialPoints - 100);
+  assert.equal(s.teams[1].points, s.teams[1].initialPoints);
+  assert.equal(s.auction.choices, undefined);
+});
+
 test('티어별 초기 예산과 20명의 예시 참가자를 생성한다', () => {
   const s = createState({ demo: true });
   assert.equal(s.players.length, 20);

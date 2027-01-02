@@ -30,6 +30,10 @@ export function createApp({ dataDir = path.join(root, '.data'), demo = false, ad
   let state = saved || initialState || (legacy && separateLiveState(legacy)) || createState({ demo });
   if (addDemoRecords(state)) state.version++;
   addSeasonSchedule(state);
+  if (state.auction.status === 'setup' && process.env.AUCTION_PAIR) {
+    state.auction.pair = process.env.AUCTION_PAIR.split(',');
+    state.auction.preview = process.env.AUCTION_ORDER?.split(',');
+  }
   store.save('tournament', state);
   let auth = store.load('auth') || (!demo && store.legacyJson('auth')) || { admin: null, captains: {} };
   auth.captains = Object.fromEntries(Object.entries(auth.captains).filter(([id]) => state.teams.some(team => team.id === id)));
